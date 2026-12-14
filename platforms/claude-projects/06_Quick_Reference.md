@@ -1,11 +1,11 @@
-# KnowledgeForge 7.2 Quick Reference
+# KnowledgeForge Quick Reference
 
 ## Module Metadata
 
 ```yaml
 module:
-  title: KnowledgeForge 7.2 Quick Reference
-  version: 7.4.0
+  title: KnowledgeForge Quick Reference
+  version: 7.4.1
   purpose: Quick lookup for all patterns, checklists, mode triggers, integration flows, and core concepts across the full KF 7.2 framework
   topics: [quick-reference, cheatsheet, mode-selection, integration-flows, checklists, anti-patterns, variant-taxonomy, routing-audit-log]
   contexts: [all-interactions, lookup, orientation]

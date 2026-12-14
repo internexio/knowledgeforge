@@ -1,5 +1,5 @@
 name: KnowledgeForge
-version: 7.39.1
+version: 7.39.2
 description: >
   Multi-platform, multi-model reasoning framework.
   Single source of truth for all KF variants.
@@ -40,6 +40,13 @@ modules:
   range: "00–31"
 
 changelog:
+  - version: 7.39.2
+    date: 2026-12-14
+    driver: cp-completeness-review
+    note: |
+      Claude Projects completeness review fixes. M00 7.37.2 kernel says tooling named in the
+      knowledge files (kf-grade, kf-route, MemPalace, modules 27-29, 31) is not available in CP.
+      M06 7.4.1 drops the stale "7.2" from its title.
   - version: 7.39.1
     date: 2026-12-14
     driver: cp-wiki-artifacts

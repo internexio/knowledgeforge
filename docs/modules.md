@@ -12,13 +12,13 @@ but shape how every mode reasons, remembers, and bounds itself (M12–M31).
 
 | # | Module | Version | Purpose |
 |---|--------|---------|---------|
-| M00 | [Orchestrator](../modules/00_orchestrator.md) | 7.37.1 | Agent identity, decision classification, mode routing, mode chaining, adversarial verification |
+| M00 | [Orchestrator](../modules/00_orchestrator.md) | 7.37.2 | Agent identity, decision classification, mode routing, mode chaining, adversarial verification |
 | M01 | [Navigator](../modules/01_navigator.md) | 7.1.0 | Ambiguity detection and resolution — fires only on genuine ambiguity |
 | M02 | [Builder](../modules/02_builder.md) | 7.0.1 | Spec and implementation generation (PDIA method: Purpose → Design → Implementation → Assessment) |
 | M03 | [Coordination Patterns](../modules/03_coordination_patterns.md) | 7.9.0 | Multi-agent workflow design, Handoff Contract Registry (14 contracts, incl. hc-worker-to-grader), dual fingerprinting |
 | M04 | [Specification Templates](../modules/04_specification_templates.md) | 7.6.0 | Reusable spec formats, trigger disambiguators, upstream_invalidation field, kf-acceptance AC block |
 | M05 | [Expert Agent](../modules/05_expert_agent.md) | 7.4.0 | Deep analysis with adversarial depth (5 variants: regular / infra / ml-infra / era / research) |
-| M06 | [Quick Reference](../modules/06_quick_reference.md) | 7.4.0 | Routing table, signal guide, mode variants taxonomy, integration flows |
+| M06 | [Quick Reference](../modules/06_quick_reference.md) | 7.4.1 | Routing table, signal guide, mode variants taxonomy, integration flows |
 | M07 | [Critic Agent](../modules/07_critic_agent.md) | 7.9.0 | Review, validation, audit (4 variants: regular / linter / audit / adversarial); comms variant via COS MCP; grader variant (M30) |
 | M08 | [Synthesizer Agent](../modules/08_synthesizer_agent.md) | 6.8.0 | Pattern extraction, abstraction, anti-patterns; comms-domain emit |
 | M09 | [Debugger Agent](../modules/09_debugger_agent.md) | 7.0.2 | Hypothesis-driven root-cause diagnosis; requires >0.8 confidence before declaring root cause |

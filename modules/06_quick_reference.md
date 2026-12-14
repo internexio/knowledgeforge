@@ -1,17 +1,22 @@
-# KnowledgeForge 7.2 Quick Reference
+# KnowledgeForge Quick Reference
 
 ## Module Metadata
 
 ```yaml
 module:
-  title: KnowledgeForge 7.2 Quick Reference
-  version: 7.4.0
+  title: KnowledgeForge Quick Reference
+  version: 7.4.1
   purpose: Quick lookup for all patterns, checklists, mode triggers, integration flows, and core concepts across the full KF 7.2 framework
   topics: [quick-reference, cheatsheet, mode-selection, integration-flows, checklists, anti-patterns, variant-taxonomy, routing-audit-log]
   contexts: [all-interactions, lookup, orientation]
   difficulty: foundational
   related: [Agent_Instructions (orchestrator), 01_Navigator_Agent, 02_Builder_Agent, 03_Coordination_Patterns, 04_Specification_Templates, 05_Expert_Agent_Example, 07_Critic_Agent, 08_Synthesizer_Agent, 09_Debugger_Agent, 10_Strategist_Agent, 11_Calibrator_Agent, 12_Calibration_Layer, 13_Decision_Classification, 14_Metacognitive_Monitor, 15_Grounding_Scores, 16_Operational_Bounds, 17_Temporal_Knowledge, 18_Salience_Allocation, 19_Memory_Architecture, 20_Permission_Model, 21_Knowledge_Accretion, 22_Semantic_Wiki_Search, 23_Taxonomy_Enforcement, 24_Verbatim_History_Mining, 25_Entity_Relationship_Analysis]
   changelog:
+    7.4.1:
+      date: 2026-12-14
+      driver: cp-completeness-review
+      changes:
+        - "Title no longer carries a stale release number (was 7.2)."
     7.4.0:
       date: 2026-11-11
       driver: knowledgeforge-core-j2c
