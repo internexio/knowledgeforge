@@ -63,7 +63,7 @@ Platform binding inventory — capabilities, module coverage, and implementation
 | Platform | Active outputs | Notes |
 |---|---|---|
 | claude-code | 37 files | skills, agents, docs, rules; verified by compiler |
-| claude-projects | 27 files | modules 00-26 and 30 verbatim (M27-M29 not shipped) |
+| claude-projects | 28 files + instructions | modules 01-26 and 30 verbatim, plus `00_Orchestrator_Reference.md` (full M00); `00_Project_Instructions-Claude.md` is the compact CP Instructions kernel of M00, under 16,000 characters (M27-M29 and M31 not shipped) |
 | vscode | 10 files | orchestrator + 9 mode resources + mode registry |
 | plugin-bundle | varies | agent subset for embedding in consumer repos |
 | codex | 0 (deferred) | TOML agent format pending tool-name mapping |

@@ -6,7 +6,7 @@
 > | I use... | Go to | Install |
 > |---|---|---|
 > | **Claude Code** | [`knowledgeforge-cc`](https://github.com/internexio/knowledgeforge-cc) | Plugin (`/plugin install kf`) or `./install.sh` |
-> | **Claude Projects** (claude.ai) | [`knowledgeforge-cp`](https://github.com/internexio/knowledgeforge-cp) | Paste one instructions file, upload 27 knowledge files |
+> | **Claude Projects** (claude.ai) | [`knowledgeforge-cp`](https://github.com/internexio/knowledgeforge-cp) | Paste one instructions file (under the 16,000-character limit), upload 28 knowledge files |
 >
 > This repo is the canonical source: module specs, the compiler, the wiki, and every other
 > platform (ChatGPT Projects, Codex CLI, VSCode, plugin bundle). The two standalone repos are
@@ -126,7 +126,7 @@ See [`docs/install.md`](docs/install.md) for the full guide: `settings.json` con
 
 1. Create or open a Claude Project at [claude.ai](https://claude.ai)
 2. **Project Instructions** → paste the full contents of [`platforms/claude-projects/00_Project_Instructions-Claude.md`](platforms/claude-projects/00_Project_Instructions-Claude.md)
-3. **Project Knowledge** → upload all 27 files from [`platforms/claude-projects/`](platforms/claude-projects/) (`01_Navigator_Agent.md` through `26_KF_Loop_Substrate.md`, plus `30_Completion_Gate.md`)
+3. **Project Knowledge** → upload all 28 other files from [`platforms/claude-projects/`](platforms/claude-projects/) (`00_Orchestrator_Reference.md`, `01_Navigator_Agent.md` through `26_KF_Loop_Substrate.md`, plus `30_Completion_Gate.md`)
 4. Start a conversation — routing is automatic
 
 > Delete all existing KF knowledge files before re-uploading. Claude Projects appends rather than replaces — duplicate filenames create contradictions that retrieval cannot resolve.
@@ -159,4 +159,4 @@ See [`SECURITY.md`](SECURITY.md) for the vulnerability reporting process.
 
 Apache-2.0. Copyright 2026 David Pedersen. See [`LICENSE`](LICENSE).
 
-**Version:** 7.38.0 | **Modules:** 32 (M00–M31)
+**Version:** 7.39.0 | **Modules:** 32 (M00–M31)

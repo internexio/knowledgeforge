@@ -48,7 +48,7 @@ HOOKS_DIR = CORE_ROOT / "hooks"
 # stops when it hits another platform marker — internal ## headings in embedded
 # content are passed through unchanged.
 CC_SECTION_MARKERS = frozenset({
-    "CC Skill", "CC Doc", "CC Agent", "CC Rules", "ChatGPT Instructions",
+    "CC Skill", "CC Doc", "CC Agent", "CC Rules", "ChatGPT Instructions", "CP Instructions",
 })
 
 # Sections to STRIP from -CP output. Superset of CC_SECTION_MARKERS plus
@@ -1649,16 +1649,50 @@ def compile_claude_projects(binding: dict, output_root: Path, dry_run: bool,
     effective_flags: dict = flags if flags is not None else binding.get("flags", {})
     filename_map = binding.get("filename_map", {})
 
-    for core_name, cp_name in filename_map.items():
+    out_struct = binding.get("output_structure", {})
+    instr_file = out_struct.get("instructions_file")
+    instr_section = out_struct.get("instructions_source_section")
+    ref_file = out_struct.get("reference_file")
+    instr_limit = binding.get("constraints", {}).get("instructions_char_limit")
+
+    work = list(filename_map.items())
+    if instr_file and ref_file:
+        work.append(("00_orchestrator.md", ref_file))
+
+    for core_name, cp_name in work:
         # Find source module
         src = MODULES_DIR / core_name
         if not src.exists():
             sys.stderr.write(f"[kf-compile] Module not found: {core_name} — skipping\n")
             continue
 
-        raw = strip_cc_sections(src.read_text(encoding="utf-8"))
-        raw = strip_changelog_from_metadata(raw)
-        content = process_conditional_blocks(raw, effective_flags, "claude-projects")
+        source_text = src.read_text(encoding="utf-8")
+        if instr_file and cp_name == instr_file:
+            body = extract_section(source_text, instr_section)
+            if body is None:
+                raise RuntimeError(
+                    f"[kf-compile][claude-projects] missing ## {instr_section} in {core_name}"
+                )
+            content = body.rstrip("\n") + "\n"
+            if instr_limit and len(content) > instr_limit:
+                raise RuntimeError(
+                    f"[kf-compile][claude-projects] {cp_name} is {len(content)} characters, "
+                    f"over the {instr_limit} limit for Project instructions"
+                )
+        else:
+            raw = strip_cc_sections(source_text)
+            raw = strip_changelog_from_metadata(raw)
+            content = process_conditional_blocks(raw, effective_flags, "claude-projects")
+            if ref_file and cp_name == ref_file:
+                content = re.sub(r"[ \t]*<!--.*?-->", "", content, flags=re.S)
+                content = re.sub(r"[ \t]+# NEW[^\n]*", "", content)
+                content = content.replace(
+                    "# KnowledgeForge Agent\n",
+                    "# KnowledgeForge Orchestrator Reference\n\n"
+                    "> Full reference copy of the orchestrator. The Project instructions are a shorter kernel "
+                    "built from this module; where the two differ, the instructions win.\n",
+                    1,
+                )
         out_path = output_root / cp_name
         # Item B3 fail-closed -CP guard — never silently publish a leak.
         assert_cp_clean(out_path, content)

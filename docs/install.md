@@ -110,15 +110,16 @@ no hooks. The pre-compiled output lives at `platforms/claude-projects/` in this 
 1. Create (or open) a Claude Project at [claude.ai](https://claude.ai)
 2. Go to **Project Instructions** → paste the full contents of
    `platforms/claude-projects/00_Project_Instructions-Claude.md`
-3. Under **Project Knowledge**, upload all 27 knowledge files:
+3. Under **Project Knowledge**, upload all 28 knowledge files (every file in the folder except `00_Project_Instructions-Claude.md`, which goes in Project Instructions; it is about 10,000 characters, under the 16,000 limit):
 
 **Core Agents (11 files)**
 
 | File | Purpose |
 |------|---------|
+| `00_Orchestrator_Reference.md` | Full orchestrator reference: static rules, mode variants, examples, module table |
 | `01_Navigator_Agent.md` | Ambiguity detection and routing |
 | `02_Builder_Agent.md` | Specification generation (PDIA method) |
-| `03_Coordination_Patterns.md` | Multi-agent workflow design + Handoff Contract Registry (13 contracts) |
+| `03_Coordination_Patterns.md` | Multi-agent workflow design + Handoff Contract Registry (15 contracts) |
 | `04_Specification_Templates.md` | Reusable spec formats + trigger disambiguators |
 | `05_Expert_Agent_Example.md` | Deep analysis, adversarial depth (5 variants: regular / infra / ml-infra / era / research) |
 | `06_Quick_Reference.md` | Routing table and signal guide |
@@ -294,5 +295,5 @@ bash install.sh
 ```
 
 **Claude Projects:** Re-run the full setup procedure — delete all existing knowledge
-files, re-paste Project Instructions, re-upload all 27 knowledge files. There is no
+files, re-paste Project Instructions, re-upload all 28 knowledge files. There is no
 incremental update path for Claude Projects.

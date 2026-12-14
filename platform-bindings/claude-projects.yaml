@@ -22,6 +22,7 @@ capabilities:
 
 constraints:
   project_knowledge_limit: 200000   # Total token budget across all knowledge files
+  instructions_char_limit: 16000    # Claude Projects limit on Project instructions
   no_hooks: true
   no_compilation: true              # CP receives full module content — no extraction
 
@@ -33,6 +34,9 @@ flags:
 # --------------------------------------------------------------------------
 output_structure:
   knowledge_files_dir: "/"    # Flat root — all knowledge files at repo root
+  instructions_file: "00_Project_Instructions-Claude.md"
+  instructions_source_section: "CP Instructions"
+  reference_file: "00_Orchestrator_Reference.md"
 
 # --------------------------------------------------------------------------
 # Module → output mapping

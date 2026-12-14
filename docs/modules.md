@@ -12,7 +12,7 @@ but shape how every mode reasons, remembers, and bounds itself (M12–M31).
 
 | # | Module | Version | Purpose |
 |---|--------|---------|---------|
-| M00 | [Orchestrator](../modules/00_orchestrator.md) | 7.36.0 | Agent identity, decision classification, mode routing, mode chaining, adversarial verification |
+| M00 | [Orchestrator](../modules/00_orchestrator.md) | 7.37.0 | Agent identity, decision classification, mode routing, mode chaining, adversarial verification |
 | M01 | [Navigator](../modules/01_navigator.md) | 7.1.0 | Ambiguity detection and resolution — fires only on genuine ambiguity |
 | M02 | [Builder](../modules/02_builder.md) | 7.0.1 | Spec and implementation generation (PDIA method: Purpose → Design → Implementation → Assessment) |
 | M03 | [Coordination Patterns](../modules/03_coordination_patterns.md) | 7.9.0 | Multi-agent workflow design, Handoff Contract Registry (14 contracts, incl. hc-worker-to-grader), dual fingerprinting |

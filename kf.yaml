@@ -1,5 +1,5 @@
 name: KnowledgeForge
-version: 7.38.0
+version: 7.39.0
 description: >
   Multi-platform, multi-model reasoning framework.
   Single source of truth for all KF variants.
@@ -40,6 +40,16 @@ modules:
   range: "00–31"
 
 changelog:
+  - version: 7.39.0
+    date: 2026-12-14
+    driver: cp-instructions-16k-limit
+    note: |
+      Claude Projects now limits Project instructions to 16,000 characters; the compiled
+      orchestrator was 49,000. M00 7.37.0 adds a CP Instructions section (a compact kernel, about
+      10,000 characters, no comments) that is now 00_Project_Instructions-Claude.md. The full
+      orchestrator ships as the knowledge file 00_Orchestrator_Reference.md, so no behavior was
+      removed. The compiler fails the build if the instructions exceed the limit.
+      Claude Projects build is now 28 knowledge files plus the instructions file.
   - version: 7.38.0
     date: 2026-12-14
     driver: reconcile-core-and-public
