@@ -44,7 +44,7 @@ publish() {  # publish <label> <repo-dir> <expected-origin-substring> <compile-t
   fi
   if [ -z "$(git -C "$repo" status --porcelain -- "${paths[@]}")" ]; then echo "[$label] up to date"; return 0; fi
   git -C "$repo" status --short -- "${paths[@]}" | sed "s/^/[$label] /" | head -20
-  if [ "$DRY" = 1 ]; then echo "[$label] dry run: not committing"; return 0; fi
+  if [ "$DRY" = 1 ]; then git -C "$repo" checkout -q -- "${paths[@]}"; echo "[$label] dry run: nothing committed, changes reverted"; return 0; fi
   git -C "$repo" add -- "${paths[@]}"
   git -C "$repo" commit -q -m "chore(compile): $label build from knowledgeforge@$SHA (KF $VER)"
   git -C "$repo" push -q origin main
