@@ -6,11 +6,11 @@
 module:
   title: Strategist Protocol
   version: 1.0.0
-  purpose: Formal boot sequence, directive issuance format, receive-and-decide flow, champion confirmation gate, and hash-mismatch recovery for the strategist (chat agent) in the M26 two-agent research loop — patches the gap where M26/M27 document only the executor side with a structured CC Doc
+  purpose: Formal boot sequence, directive issuance format, receive-and-decide flow, champion confirmation gate, and hash-mismatch recovery for the strategist (chat agent) in the M31 two-agent research loop — patches the gap where M31/M27 document only the executor side with a structured CC Doc
   topics: [two-agent-topology, strategist-protocol, directive-issuance, champion-confirmation, hash-mismatch-recovery, research-loop]
   contexts: [multi-session-research, optimization-projects, two-agent-coordination, research-loop]
   difficulty: advanced
-  related: [26_Research_Loop_Protocol, 27_Project_Continuity_Layer, 19_Memory_Architecture, 21_Knowledge_Accretion]
+  related: [31_Research_Loop_Protocol, 27_Project_Continuity_Layer, 19_Memory_Architecture, 21_Knowledge_Accretion]
   added_in: "7.1"
   changelog:
     1.0.0:
@@ -32,16 +32,16 @@ module:
 
 ## The Problem This Patches
 
-M26 defines the full research loop protocol and M27 provides the enforcement substrate. Both modules include CC Doc sections — but both are written from the **executor's perspective** (Claude Code with filesystem access). M26's CC Doc covers the executor boot sequence, iteration commands, and post-iteration checklist. M27's CC Doc covers "executor and strategist-side verification tasks" but devotes only a few sentences to the strategist.
+M31 defines the full research loop protocol and M27 provides the enforcement substrate. Both modules include CC Doc sections — but both are written from the **executor's perspective** (Claude Code with filesystem access). M31's CC Doc covers the executor boot sequence, iteration commands, and post-iteration checklist. M27's CC Doc covers "executor and strategist-side verification tasks" but devotes only a few sentences to the strategist.
 
-A strategist running the two-agent research loop has no formal protocol. They must infer their role from the M26 theory section — which is comprehensive but not a checklist. This leads to recurring failures:
+A strategist running the two-agent research loop has no formal protocol. They must infer their role from the M31 theory section — which is comprehensive but not a checklist. This leads to recurring failures:
 
 - **Stale hash in directive** — strategist uses a remembered hash rather than the one in the latest findings artifact; executor blocks at step_2 every iteration
 - **Inline state in directive** — strategist pastes STATE.md content or DECISION bodies into the artifact body; creates a second source of truth that drifts on the next rebuild
 - **Missed champion gate** — strategist issues `promote_confirmed: true` without reviewing both gates; overfit promotion slips through
 - **Hash mismatch recovery loop** — strategist doesn't know how to re-issue; both agents stall waiting for each other
 
-M28 patches this by providing the strategist with the same level of CC Doc coverage that the executor has in M26.
+M28 patches this by providing the strategist with the same level of CC Doc coverage that the executor has in M31.
 
 ---
 
@@ -333,7 +333,7 @@ The executor runs deadcheck on the reframed text. If it still hits: abandon.
 
 ## Related Modules
 
-- `26_Research_Loop_Protocol.md` — the loop structure M28 operates within; defines Orchestra handoff formats, gate criteria, and known failure modes
+- `31_Research_Loop_Protocol.md` — the loop structure M28 operates within; defines Orchestra handoff formats, gate criteria, and known failure modes
 - `27_Project_Continuity_Layer.md` — the ledger substrate; all executor operations (kf-project append, rebuild, deadcheck, verify) go through M27 primitives
 - `19_Memory_Architecture.md` — four-tier memory; DECISION and CHAMPION events accrete to Tier 0 wiki; compaction affects session context
 - `21_Knowledge_Accretion.md` — falsified DECISIONs as anti-knowledge candidates; champion DECISIONs as validated pattern candidates
@@ -343,7 +343,7 @@ The executor runs deadcheck on the reframed text. If it still hits: abandon.
 ## CC Doc
 
 # Module 28: Strategist Protocol — Chat Agent Reference
-**Apply when:** Running as strategist (chat agent) in an M26 two-agent research loop. You issue directives to an executor (Claude Code), receive findings, and decide loop direction. You do NOT have filesystem access; all ledger operations go through the executor.
+**Apply when:** Running as strategist (chat agent) in an M31 two-agent research loop. You issue directives to an executor (Claude Code), receive findings, and decide loop direction. You do NOT have filesystem access; all ledger operations go through the executor.
 
 ## Session Start
 

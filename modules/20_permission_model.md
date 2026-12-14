@@ -5,7 +5,7 @@
 ```yaml
 module:
   title: Permission Model
-  version: 7.2.1
+  version: 7.3.0
   purpose: Layered permission system that classifies action risk, enforces capability restrictions per sub-agent, and gates autonomous behavior with human checkpoints
   topics: [permissions, risk-classification, capability-restriction, autonomous-governance, sub-agent-safety, accretion-permissions, verifier-tool-grants]
   contexts: [autonomous-deployment, sub-agent-architecture, mode-chains, production-safety, separate-agent-verification]
@@ -14,6 +14,11 @@ module:
   added_in: "6.1"
   implements: "Directive 5 (Layered Permission Model), Directive 6 (Fork-Join Capabilities)"
   changelog:
+    7.3.0:
+      date: 2026-12-14
+      driver: knowledgeforge-reconcile-core
+      changes:
+        - Reconciled public 7.2.1 (grader sandbox rule, scrubbed wording) with core 7.2.0. Public wording kept.
     7.2.1:
       date: 2026-11-11
       driver: knowledgeforge-core-j2c
@@ -25,6 +30,11 @@ module:
       changes:
         - verifier_tool_tier_policy tool_tier_table gained grader_stage1_runner (HIGH) with bind-side requirements for the Completion Gate runner that executes worker-authored code in a disposable container.
         - capability_profiles gained a grader profile (reads the registration snapshot, checkout, diff and Stage 1 results; writes nothing; never spawned by the graded agent).
+    7.2.0-core:
+      date: 2026-10-02
+      driver: knowledgeforge-core-6wv.1
+      changes:
+        - Added schema_enforcement sub-key to adversarial_escalation — references M07 v7.8.0 required-field rules (evidence_anchor for High, blast_radius for Critical). Severity escalations produced by the adversarial-critic without required fields are deterministically downgraded before they reach the risk-tier escalation gate. Ensures escalation signal is evidence-anchored, not pure LLM assertion.
     7.1.0:
       date: 2026-06-13
       driver: knowledgeforge-core-f8a
@@ -39,7 +49,7 @@ module:
       changes:
         - Expanded Allow-With-Mutation section — added hook output contract, audit trail spec (.kf/state/permission_mutations.jsonl with fields), and explicit deny-vs-mutate decision rule
         - 7.0.0 had mutation policies table and implementation note; missing the concrete hook interface, audit path, and when to prefer mutation over denial
-        - Source: plans/hooks-mastery-integration.md ([project]-swd.12)
+        - Source: plans/hooks-mastery-integration.md (nightwatch-swd.12)
     7.0.0:
       date: 2026-04-14
       changes:
@@ -133,6 +143,15 @@ risk_escalation:
     rule: "Adversarial verification finding escalates risk tier."
     trigger: Critic adversarial pass surfaces severity 2+ issue
     action: Escalate to HIGH regardless of original tier
+    schema_enforcement:  # NEW 7.2.0 — hardening gate upstream of escalation
+      ref: "Module 07 v7.8.0 §Required Fields by Severity"
+      rule: |
+        Severity escalation is only valid when the finding carries required schema fields.
+        High findings without evidence_anchor are deterministically downgraded to Medium
+        before reaching this escalation gate — they cannot trigger HIGH escalation.
+        Critical findings without blast_radius are downgraded to High.
+        Downgrade is mechanical (schema check), not semantic re-evaluation.
+      effect: "Prevents pure-LLM severity assertions from driving risk-tier escalation without evidence anchoring."
     
   domain_escalation:
     rule: "ODS-to-COS bridging is always HIGH."

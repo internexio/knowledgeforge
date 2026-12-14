@@ -5,12 +5,12 @@
 ```yaml
 module:
   title: Specification Templates
-  version: 7.5.1
+  version: 7.6.0
   purpose: Provide complete, reusable templates for agents, processes, and coordination
   topics: [templates, specifications, formats, schemas, capability-profiles, risk-tiers, infrastructure-architecture, hosting-audit, era-specification, handoff-contracts, trigger-disambiguation]
   contexts: [agent-creation, process-design, documentation, infrastructure-planning, entity-modeling, mode-routing, chain-handoffs]
   difficulty: intermediate
-  related: [00_Orchestrator, 02_Builder_Agent, 03_Coordination_Patterns, 05_Expert_Agent_Example, 07_Critic_Agent, 08_Synthesizer_Agent, 09_Debugger_Agent, 10_Strategist_Agent, 11_Calibrator_Agent, 12_Calibration_Layer, 13_Decision_Classification, 14_Metacognitive_Monitor, 15_Grounding_Scores, 16_Operational_Bounds, 17_Temporal_Knowledge, 19_Memory_Architecture, 20_Permission_Model, 21_Knowledge_Accretion, 30_Completion_Gate]```
+  related: [00_Orchestrator, 02_Builder_Agent, 03_Coordination_Patterns, 05_Expert_Agent_Example, 07_Critic_Agent, 08_Synthesizer_Agent, 09_Debugger_Agent, 10_Strategist_Agent, 11_Calibrator_Agent, 12_Calibration_Layer, 13_Decision_Classification, 14_Metacognitive_Monitor, 15_Grounding_Scores, 16_Operational_Bounds, 17_Temporal_Knowledge, 19_Memory_Architecture, 20_Permission_Model, 21_Knowledge_Accretion, 29_Role_Agent_Layer, 30_Completion_Gate]```
 
 ---
 
@@ -941,6 +941,100 @@ trigger_disambiguator:
       rationale: >
         WebSearch fallback caps grounding at 0.6 and removes the 'ship' disposition.
         Silent degradation misleads consumers about evidence quality.
+
+  capabilities_when_subagent:
+    read: [trigger_phrase, candidate_modes, current_chain_context]
+    write: [predicate result only]
+    create: nothing
+    modify: nothing
+    escalate: when fallback fires
+    restriction: "Read-only logic; emits routing decision, no side effects"
+
+  risk_tier:
+    base_tier: LOW
+    chain_escalation: false
+    verification_required: false
+```
+
+---
+
+### td-role-vs-builder (NEW 7.35.0) # NEW 7.35.0
+
+Resolves ambiguity when a user asks to "create", "define", or "build" something that could be either a standing organizational role (route to M29 §6 generation pipeline) or a one-off specification artifact (route to Builder mode).
+
+```yaml
+trigger_disambiguator:
+  id: td-role-vs-builder  # NEW 7.35.0
+  name: Role Pipeline vs Builder Mode
+  version: 1.0.0
+  added_in: "7.35.0"  # NEW 7.35.0
+
+  purpose: >
+    Resolve ambiguity when a user asks to "create", "define", or "build" something
+    that could be either a standing organizational role (route to M29 §6 generation
+    pipeline) or a one-off specification artifact (route to Builder mode).
+
+  scope:
+    trigger_phrase: "create | define | build | set up | make"
+    candidate_modes:
+      - mode_id: role_agent_layer  # M29 §6 generation pipeline
+        variant_id: generation
+        match_strength: contextual
+      - mode_id: builder
+        variant_id: regular
+        match_strength: contextual
+
+  predicate:
+    type: output_type_difference
+    rule: |
+      IF the user's request describes:
+        - A standing organizational position with ongoing authority
+        - Language like "AI employee", "agent for my business", "role that handles X"
+        - An entity that would have a distinct workflow + distinct surface
+          (tool/permission/approval/model/memory/schedule)
+      THEN → M29 §6 role generation pipeline (persistent org position)
+
+      IF the user's request describes:
+        - A one-off spec, template, or document
+        - Language like "write a spec for", "design a schema for", "draft an agent definition"
+        - An entity that is a one-time artifact, not a persistent org position
+      THEN → Builder mode (one-off specification artifact)
+
+      Key heuristic: is the described entity PERSISTENT (ongoing role in an org)
+      or EPHEMERAL (spec document handed off and done)?
+        persistent → role generation pipeline
+        ephemeral  → builder
+    fallback: user_disambiguation
+
+  examples:  # NEW 7.35.0
+    role_pipeline:
+      - "Create a marketing agent for my business"
+      - "Set up an AI employee who handles our invoicing"
+      - "I want a role that manages client onboarding"
+    builder:
+      - "Write an agent spec for a data pipeline"
+      - "Design a coordinator for this one project"
+      - "Create an agent definition I can share with my team"
+
+  design_decisions:
+    - decision: "Intent (persistent position vs. one-off artifact) is the cleanest discriminator"
+      decision_type: evaluative_judgment
+      locked: false
+      rationale: >
+        The two outputs are structurally incompatible: a role spec (M29 §6) produces
+        a full role_definition YAML with surface/workflow/approval/memory sections
+        targeting an org slot; Builder mode produces a one-off spec document. A user
+        can only want one. When intent is ambiguous, ask: "Is this a standing role in
+        your org, or a spec document for a project?"
+    - decision: "used_by includes both 00_Orchestrator and 29_Role_Agent_Layer"
+      decision_type: reckoning
+      locked: true
+      rationale: >
+        Orchestrator fires the disambiguator at routing time. M29 §6 references it
+        as the canonical entry-point guard so the generation pipeline is never
+        invoked for one-off artifact requests.
+
+  used_by: [00_Orchestrator, 29_Role_Agent_Layer]  # NEW 7.35.0
 
   capabilities_when_subagent:
     read: [trigger_phrase, candidate_modes, current_chain_context]

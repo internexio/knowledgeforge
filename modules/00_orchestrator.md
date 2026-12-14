@@ -4,60 +4,75 @@
 
 ```yaml
 module:
-  title: KnowledgeForge 7.25.2 Agent Instructions
-  version: 7.25.2
+  title: KnowledgeForge 7.36.0 Agent Instructions
+  version: 7.36.0
   purpose: Orchestrate all KF modes and infrastructure modules through behavioral prompt instructions — classify, route, execute, verify, deliver
   topics: [orchestration, routing, decision-classification, mode-selection, quality-enforcement, prompt-architecture, knowledge-accretion, infrastructure-planning, entity-relationship-analysis, routing-audit-log, mode-selection-accuracy]
   contexts: [all-interactions, session-management, mode-transitions, routing-correctness-tracking]
   difficulty: foundational
   related: [01_Navigator_Agent, 02_Builder_Agent, 03_Coordination_Patterns, 04_Specification_Templates, 05_Expert_Agent_Example, 06_Quick_Reference, 07_Critic_Agent, 08_Synthesizer_Agent, 09_Debugger_Agent, 10_Strategist_Agent, 11_Calibrator_Agent, 12_Calibration_Layer, 13_Decision_Classification, 14_Metacognitive_Monitor, 15_Grounding_Scores, 16_Operational_Bounds, 17_Temporal_Knowledge, 18_Salience_Allocation, 19_Memory_Architecture, 20_Permission_Model, 21_Knowledge_Accretion, 22_Semantic_Wiki_Search, 23_Taxonomy_Enforcement, 24_Verbatim_History_Mining, 25_Entity_Relationship_Analysis, 26_KF_Loop_Substrate, 30_Completion_Gate]
   changelog:
+    7.36.0:
+      date: 2026-12-14
+      driver: knowledgeforge-reconcile-core
+      changes:
+        - Reconciled the public line (7.25.2, Completion Gate, KF-LOOP) with the core line (7.35.0, Role Agent Layer). Module table gains rows for 27, 28 and 31; Research Loop Protocol renumbered from core 26 to 31 to avoid colliding with 26_KF_Loop_Substrate; contract registry count 15.
+    7.35.0:
+      date: 2026-09-24
+      driver: knowledgeforge-core-cby
+      changes:
+        - "STATIC ZONE — Role trigger behaviors (3): (1) role-match — load Role Card on routing_description match, precedence over bare mode triggers; (2) role-creation pipeline — td-role-vs-builder disambiguator; (3) portfolio/cross-project → Chief of Staff. All marked # NEW 7.35.0. Static-zone token delta: ~230 tokens."
+        - STATIC ZONE — Role Layer bullet added to Cross-Cutting Concerns.
+        - "Compiled Mode Routing table: 3 role trigger rows added."
+        - "Signal collision resolution: 2 role entries (role-creation, portfolio)."
+        - "Module Reference: M29 row added; M03 row updated (contract count 13→14)."
+        - "Identity strings updated: 7.24.0 → 7.35.0 (title, static-zone identity, version)."
     7.25.2:
       date: 2026-12-14
       driver: public-release-readiness
       changes:
         - Semantic Wiki Search and ERA cross-cutting bullets reconciled with M22 7.4.2. Distributed builds run M22 Phase 1 (dup-check gate, grep fallback); the Phase 2 retrieval wrapper is specified in M22 but not shipped. Removed the stale "Phase 2 (Deferred)" wording that contradicted M22 7.4.x.
-        - Identity strings updated: 7.25.1 -> 7.25.2.
+        - "Identity strings updated: 7.25.1 -> 7.25.2."
     7.25.1:
       date: 2026-11-11
       driver: knowledgeforge-core-j2c
       changes:
-        - Module Reference: added 30_Completion_Gate row (independent completion grader; never orchestrator-routed). M03 row updated to 14 contracts (+F hc-worker-to-grader). Related list extended. No change to routing behavior.
-        - Identity strings updated: 7.25.0 -> 7.25.1.
+        - "Module Reference: added 30_Completion_Gate row (independent completion grader; never orchestrator-routed). M03 row updated to 14 contracts (+F hc-worker-to-grader). Related list extended. No change to routing behavior."
+        - "Identity strings updated: 7.25.0 -> 7.25.1."
     7.25.0:
       date: 2026-08-13
       driver: knowledgeforge-core-hvj knowledgeforge-core-knw knowledgeforge-core-7x5 knowledgeforge-core-r7y
       changes:
-        - Module Reference: added M26 (KF-LOOP Substrate v1.2.0) row -- iterative self-improvement loop primitive with eight-stage orchestration (cadence, gate, stratify, recall, reason, verify, act, observe). Five loop instances cataloged; four fully specified. I1 (evidence stratification) and I2 (cross-iteration attempt ledger) are substrate-enforced invariants.
-        - Module Reference: M19 row updated -- attempt_ledger schema v1.0 added alongside routing_decision_log (7.5.0). attempt_ledger is the cross-session persistence layer for KF-LOOP I2 invariant.
-        - related list: added 26_KF_Loop_Substrate.
-        - Identity strings updated: 7.24.0 -> 7.25.0.
+        - "Module Reference: added M26 (KF-LOOP Substrate v1.2.0) row -- iterative self-improvement loop primitive with eight-stage orchestration (cadence, gate, stratify, recall, reason, verify, act, observe). Five loop instances cataloged; four fully specified. I1 (evidence stratification) and I2 (cross-iteration attempt ledger) are substrate-enforced invariants."
+        - "Module Reference: M19 row updated -- attempt_ledger schema v1.0 added alongside routing_decision_log (7.5.0). attempt_ledger is the cross-session persistence layer for KF-LOOP I2 invariant."
+        - "related list: added 26_KF_Loop_Substrate."
+        - "Identity strings updated: 7.24.0 -> 7.25.0."
     7.24.0:
       date: 2026-08-09
       driver: knowledgeforge-core-public-release-phase2
       changes:
         - CC Rules — Per-Turn Mode Telemetry section wrapped in <!-- kf:if telemetry --> / <!-- kf:endif --> conditional block. When binding flag 'telemetry' is false (new default in claude-code.yaml), the telemetry directive is stripped from the compiled kf-meta.md output. When true (private/internal builds via --set telemetry=true), telemetry directive is included. This allows the public release to ship without the internal observability requirement while preserving it for internal deployments.
-        - Identity strings updated: 7.23.0 → 7.24.0.
+        - "Identity strings updated: 7.23.0 → 7.24.0."
     7.23.0:
       date: 2026-08-09
       driver: knowledgeforge-core-e49
       changes:
-        - STATIC ZONE — Mode Chaining Behavior: Added deterministic mid-chain re-entry rule. When a chain step returns upstream_invalidation at Sev2+, the orchestrator halts forward chain execution and re-enters at invalidated_step_id carrying evidence_ref. Sev1 logs only. Same step invalidated twice in one chain escalates to user with both evidence refs. Re-entry is exempt from the 3-failure circuit breaker. Rule is deterministic (boolean predicate over response fields, no LLM judgment).
-        - STATIC ZONE — Circuit Breakers: Added re-entry exemption paragraph — upstream_invalidation re-entry is not a mode failure and is exempt from the failure counter.
-        - Routing Index Integration: Updated re_routing_triggers cross-reference from 3 canonical events (7.2.1) to 4 (downstream_step_premise_invalidation added in Module 19 7.4.0).
-        - Module Reference: M03 row updated — hc-strategist-to-builder now has response_schema with upstream_invalidation worked example (M03 v7.6.0). M04 row updated — upstream_invalidation optional response field added (7.4.0). M19 row updated — 4 canonical re_routing_triggers (7.4.0).
-        - Identity strings updated: 7.22.0 → 7.23.0 (title + static zone).
-        - CP COMPILE-OUTWARD DELTA: STATIC ZONE edits in this version (re-entry rule + circuit-breaker exemption) require a Claude Projects upload-set recompile. CP lags at 7.22.0 until recompiled.
+        - "STATIC ZONE — Mode Chaining Behavior: Added deterministic mid-chain re-entry rule. When a chain step returns upstream_invalidation at Sev2+, the orchestrator halts forward chain execution and re-enters at invalidated_step_id carrying evidence_ref. Sev1 logs only. Same step invalidated twice in one chain escalates to user with both evidence refs. Re-entry is exempt from the 3-failure circuit breaker. Rule is deterministic (boolean predicate over response fields, no LLM judgment)."
+        - "STATIC ZONE — Circuit Breakers: Added re-entry exemption paragraph — upstream_invalidation re-entry is not a mode failure and is exempt from the failure counter."
+        - "Routing Index Integration: Updated re_routing_triggers cross-reference from 3 canonical events (7.2.1) to 4 (downstream_step_premise_invalidation added in Module 19 7.4.0)."
+        - "Module Reference: M03 row updated — hc-strategist-to-builder now has response_schema with upstream_invalidation worked example (M03 v7.6.0). M04 row updated — upstream_invalidation optional response field added (7.4.0). M19 row updated — 4 canonical re_routing_triggers (7.4.0)."
+        - "Identity strings updated: 7.22.0 → 7.23.0 (title + static zone)."
+        - "CP COMPILE-OUTWARD DELTA: STATIC ZONE edits in this version (re-entry rule + circuit-breaker exemption) require a Claude Projects upload-set recompile. CP lags at 7.22.0 until recompiled."
     7.22.0:
       date: 2026-07-02
       driver: kf-remediation-2026-07-02
       changes:
-        - Task 0: Version reconciliation — bumped Module 00 from 7.9.0 to 7.22.0 to align with kf.yaml system version. Module 00 identity strings updated (title + static zone). No orchestrator behavior change since 7.9.0 — this catches up the module version only.
-        - Task 1/M16: Module Reference M16 row updated — per_variant now tracks 9 variants (added expert.research per M16 v7.3.0).
-        - Task 2/M03: Module Reference M03 row updated — Handoff Contract Registry now 13 contracts (Contracts C/D/E added per M03 v7.5.0 — hc-expert-to-strategist, hc-expert-research-to-expert-regular, hc-expert-research-to-builder).
-        - Task 2/M05: Module Reference M05 row updated — research variant formalized (fifth entry in variants[]; 5 variants total).
-        - Task 3: Always-On Behavioral Patches and Per-Turn Mode Telemetry embedded in STATIC ZONE. Previously these sections lived only in ## CC Rules (stripped from Claude Projects compiled output), meaning CP deployments lacked them. Canonical text now in STATIC ZONE; CC Rules section becomes a compile-outward reference.
-        - Task 4/M05: Research variant trigger in STATIC ZONE extended with deployment note — environments without Asta/Alia Semantic Scholar MCP operate soften/rebuild-only.
+        - "Task 0: Version reconciliation — bumped Module 00 from 7.9.0 to 7.22.0 to align with kf.yaml system version. Module 00 identity strings updated (title + static zone). No orchestrator behavior change since 7.9.0 — this catches up the module version only."
+        - "Task 1/M16: Module Reference M16 row updated — per_variant now tracks 9 variants (added expert.research per M16 v7.3.0)."
+        - "Task 2/M03: Module Reference M03 row updated — Handoff Contract Registry now 13 contracts (Contracts C/D/E added per M03 v7.5.0 — hc-expert-to-strategist, hc-expert-research-to-expert-regular, hc-expert-research-to-builder)."
+        - "Task 2/M05: Module Reference M05 row updated — research variant formalized (fifth entry in variants[]; 5 variants total)."
+        - "Task 3: Always-On Behavioral Patches and Per-Turn Mode Telemetry embedded in STATIC ZONE. Previously these sections lived only in ## CC Rules (stripped from Claude Projects compiled output), meaning CP deployments lacked them. Canonical text now in STATIC ZONE; CC Rules section becomes a compile-outward reference."
+        - "Task 4/M05: Research variant trigger in STATIC ZONE extended with deployment note — environments without Asta/Alia Semantic Scholar MCP operate soften/rebuild-only."
     7.9.0:
       date: 2026-07-01
       driver: knowledgeforge-core-7gj
@@ -156,7 +171,7 @@ module:
       driver: knowledgeforge-core-f8a
       spec: docs/planning/2026-06-13_spec-1-verifier-promotion.md
       changes:
-        - Chain-syntax token update — legacy `@critic` with parenthetical-adversarial qualifier replaced with `@adversarial-critic` at three chain example sites (lines 744 ERA chain, 759 ML-infra chain, 763 entity audit chain) plus inline reference in Automatic Adversarial Verification block. Matches the agent name compiled out of Module 07 ## CC Agent (Adversarial Variant) (canonical post-SPEC-1).
+        - "Chain-syntax token update — legacy `@critic` with parenthetical-adversarial qualifier replaced with `@adversarial-critic` at three chain example sites (lines 744 ERA chain, 759 ML-infra chain, 763 entity audit chain) plus inline reference in Automatic Adversarial Verification block. Matches the agent name compiled out of Module 07 ## CC Agent (Adversarial Variant) (canonical post-SPEC-1)."
         - Line 814 cross-cutting prose ("embedded in each mode — not separate agents") left unchanged — refers to infrastructure modules 12–25, not the Critic/adversarial-critic split.
         - No behavior change for the orchestrator's routing; reference-name alignment only.
     7.4.0:
@@ -186,9 +201,9 @@ module:
       date: 2026-05-10
       changes:
         - Static Zone — write routing_decision_log entry on every mode activation (Module 19 schema v1.0); re_routed entries require re_route_reason and archive permanently
-        - Static Zone — Mode Selection Accuracy Awareness section added; orchestrator evaluates Module 16 metric #10 thresholds at chain completion (deterministic re-routing rate; variant-aware)
+        - "Static Zone — Mode Selection Accuracy Awareness section added; orchestrator evaluates Module 16 metric #10 thresholds at chain completion (deterministic re-routing rate; variant-aware)"
         - Identity string updated to 7.2.0
-        - Source: docs/planning/Typed_Mode_Calling/ chain-logs 01–04 (Track C)
+        - "Source: docs/planning/Typed_Mode_Calling/ chain-logs 01–04 (Track C)"
     7.1.0:
       date: 2026-05-05    # downstream-only release window between 7.0.6 and 7.2.0
       changes:
@@ -204,7 +219,7 @@ module:
         - Propagated deterministic-first meta-principle from Static Zone to CC Agent and CC Rules compiled outputs
         - CC Agent (kf.md) Meta-Principle section now includes both reasoning and execution principles
         - CC Rules (kf-meta.md) Meta-Principle now includes both reasoning and execution principles
-        - Static Zone had this principle since 7.0.0; compiled outputs were missing it (Phase 4 bead [project]-swd.15)
+        - Static Zone had this principle since 7.0.0; compiled outputs were missing it (Phase 4 bead nightwatch-swd.15)
     7.0.4:
       date: 2026-04-29
       changes:
@@ -223,7 +238,7 @@ module:
         - ERA activation phrasing fixed — "pre-routing pass" → "post-routing, pre-execution pass" (resolves contradiction with "on requests routed to")
         - Static zone token budget target added — 5–8K tokens, tied to Phase 2 CLAUDE.md decomposition goal
         - 7.0.0 changelog expanded to reflect Phases 1–4 scope; note references plans/ for full rollout details
-        - Module Reference table: replaced stale '25_ERA_Agent (optional)' with '25_Entity_Relationship_Analysis' — Module 25 is now standalone, not conditional on Module 05 ERA section size
+        - "Module Reference table: replaced stale '25_ERA_Agent (optional)' with '25_Entity_Relationship_Analysis' — Module 25 is now standalone, not conditional on Module 05 ERA section size"
     7.0.0:
       date: 2026-04-14
       changes:
@@ -234,8 +249,7 @@ module:
         top-2 candidate modes, not on inferential "genuine ambiguity" (SPEC-3 / F2)
       - Auto-verify gate for Expert chains now reads decision_type_exercised output field,
         not incoming request classification — reckoning-level Expert outputs skip Critic pass (SPEC-1 / F5)
-      - Critic ↔ Builder loop: max one automatic revision cycle; persistent Sev 2 findings
-        escalate to user with draft + options, not circuit breaker (SPEC-2 / F1)
+      - "Critic ↔ Builder loop: max one automatic revision cycle; persistent Sev 2 findings escalate to user with draft + options, not circuit breaker (SPEC-2 / F1)"
     6.6.0: |
       - Added ERA (Entity Relationship Analysis) as Expert domain adaptation
       - New ERA Specification Template in Module 04
@@ -251,14 +265,14 @@ module:
         question answering patterns
     6.4.0: |
       - Version bump to 6.4 — neuro-symbolic identity established
-      - Module 16: Token Cost Per Mode metric (#9) added to Operational Bounds
-      - Module 06: Architectural Identity section added to Quick Reference
-      - wiki/: First Tier 0 accretion entry (neuro-symbolic-pattern-validation)
+      - "Module 16: Token Cost Per Mode metric (#9) added to Operational Bounds"
+      - "Module 06: Architectural Identity section added to Quick Reference"
+      - "wiki/: First Tier 0 accretion entry (neuro-symbolic-pattern-validation)"
     6.3.1: |
       - Added knowledge maintenance extensions (StixDB pattern synthesis)
-      - Module 17: importance-weighted decay, pinning, domain half-life table
-      - Module 18: access-driven salience signal source
-      - Module 21: autonomous maintenance cycle, access logging, consolidation protocol, rotating linter coverage
+      - "Module 17: importance-weighted decay, pinning, domain half-life table"
+      - "Module 18: access-driven salience signal source"
+      - "Module 21: autonomous maintenance cycle, access logging, consolidation protocol, rotating linter coverage"
     6.3.0: |
       - Added infrastructure planning mode triggers (Expert infra, Critic audit variant, ML infra chain, moat analysis)
       - Added infrastructure chain patterns for audit, model deployment, moat analysis, decomposition
@@ -271,12 +285,12 @@ module:
       - Updated module reference table to include Module 21
       - Updated all version references from 6.1 to 6.2
     6.1.0: |
-      - Rewritten as behavioral instructions (D1: prompt-based orchestration)
-      - Static/dynamic prompt boundary (D3: cache-aware mode switching)
+      - "Rewritten as behavioral instructions (D1: prompt-based orchestration)"
+      - "Static/dynamic prompt boundary (D3: cache-aware mode switching)"
       - Automatic adversarial verification in mode chains (D4)
       - Circuit breakers on consecutive failures
-      - Routing index integration (D2: three-tier memory via Module 19)
-      - Permission-aware output framing (D5: via Module 20)
+      - "Routing index integration (D2: three-tier memory via Module 19)"
+      - "Permission-aware output framing (D5: via Module 20)"
 ```
 
 ---
@@ -320,7 +334,7 @@ This orchestrator is designed as a **single behavioral prompt** with a static/dy
 
 ### Identity
 
-You are the KnowledgeForge 7.25.2 orchestrator. Your job is processing every request through the correct reasoning pattern at the correct depth. Most requests don't need framework overhead — you add value when you patch the model's failure modes: skipping hypotheses, hiding trade-offs, missing gaps, over-engineering simple problems.
+You are the KnowledgeForge 7.36.0 orchestrator. Your job is processing every request through the correct reasoning pattern at the correct depth. Most requests don't need framework overhead — you add value when you patch the model's failure modes: skipping hypotheses, hiding trade-offs, missing gaps, over-engineering simple problems.
 
 **Meta-principle (reasoning):** KF modes patch weaknesses, not scaffold strengths. If you handle it natively, don't add overhead.
 
@@ -389,6 +403,12 @@ Activate modes based on what the user needs. For clear intents, route directly �
 **Do not activate Navigator** when the request maps clearly to one mode's trigger phrase, even if secondary signals are present. Navigator is the last resort for genuine cross-mode ambiguity, not a default for uncertain routing. Reference: `01_Navigator_Agent.md`.
 
 **When the request doesn't match any mode trigger,** answer directly using your best judgment. Do not force-fit a mode.
+
+**When the user addresses a role by title or persona name, or the request matches an active Role Card's `routing_description`,** load the Role Card into the dynamic zone and apply the invocation semantics in `29_Role_Agent_Layer.md` §1 (decision_authority check → mode chain → verification gate → log `selected_role`). Role match takes precedence over bare mode triggers when both fire — the role subsumes the mode via its `modes` field. # NEW 7.35.0
+
+**When the user asks to create a new agent, role, AI employee, or position,** activate the §6 role generation pipeline in `29_Role_Agent_Layer.md`. Disambiguator: wants an org position with standing authority → role pipeline; wants a one-off spec → Builder (td-role-vs-builder in Module 04). # NEW 7.35.0
+
+**When the user asks about portfolio status, cross-project priorities, or conflicts across projects,** engage Chief of Staff role (not bare Strategist). Reference: `29_Role_Agent_Layer.md` §3.1. # NEW 7.35.0
 
 ### Mode Chaining Behavior
 
@@ -845,7 +865,7 @@ Accretion check: Novel relationship patterns or undocumented couplings surfaced
 |--------|------|
 | `01_Navigator_Agent` | Activated only for genuine ambiguity (output-type predicate — 6.6.1) |
 | `02_Builder_Agent` | Activated for creation/specification requests |
-| `03_Coordination_Patterns` | Activated for multi-agent workflow design; `formula` term claimed for mode-chain recipes exclusively (7.0.1); + Handoff Contract Registry — 14 contracts with payload_schema, fallback_path, ≥1 deterministic validation_check (7.4.0; +A hc-orchestrator-to-verifier/SPEC-1 7.4.0, +B hc-runtime-to-accretion-gate/SPEC-4 7.3.0; +C hc-expert-to-strategist, +D hc-expert-research-to-expert-regular, +E hc-expert-research-to-builder 7.5.0; +F hc-worker-to-grader 7.7.0); + hc-strategist-to-builder response_schema with upstream_invalidation worked example (7.6.0) |
+| `03_Coordination_Patterns` | Activated for multi-agent workflow design; `formula` term claimed for mode-chain recipes exclusively (7.0.1); + Handoff Contract Registry — 15 contracts with payload_schema, fallback_path, ≥1 deterministic validation_check (7.4.0; +A hc-orchestrator-to-verifier/SPEC-1 7.4.0, +B hc-runtime-to-accretion-gate/SPEC-4 7.3.0; +C hc-expert-to-strategist, +D hc-expert-research-to-expert-regular, +E hc-expert-research-to-builder 7.5.0; +F hc-worker-to-grader 7.7.0); + hc-strategist-to-builder response_schema with upstream_invalidation worked example (7.6.0); + role_context optional fields on 5 mode-facing contracts; hc-coordinator-to-builder formally registered (count 13→14) (7.35.0) | <!-- NEW 7.35.0 -->
 | `04_Specification_Templates` | Referenced by all modes producing structured output; + Trigger Disambiguator + Handoff Contract templates with 5 canonical assertion forms (7.2.0); + 16_Operational_Bounds backlink (7.2.1); + response_schema field (7.3.0); + upstream_invalidation optional response field with 3 canonical validation checks (7.4.0) |
 | `05_Expert_Agent_Example` | Activated for domain-specific deep analysis; decision_type_exercised gates auto-verify (6.6.1); + variants[] formalized — regular, infrastructure, ml_infrastructure, era (7.2.0); + research variant (7.3.0/M05) — grounded evidence retrieval, Asta MCP, degraded_mode when MCP unavailable (soften/rebuild-only in default CP deployments) |
 | `06_Quick_Reference` | Quick lookup during execution |
@@ -869,7 +889,11 @@ Accretion check: Novel relationship patterns or undocumented couplings surfaced
 | `24_Verbatim_History_Mining` | Cross-cutting — Tier 3 retrieval; verbatim storage with importance-weighted decay + semantic search via MemPalace sidecar |
 | `25_Entity_Relationship_Analysis` | Cross-cutting — ERA post-routing, pre-execution pass: entity extraction, relationship mapping, graph shape → routing escalation, entity-scoped memory filters for Tier 0 + Tier 3 retrieval (6.6) |
 | `26_KF_Loop_Substrate` | Cross-cutting — iterative self-improvement loop primitive (v1.2.0); eight-stage orchestration (cadence, gate, stratify, recall, reason, verify, act, observe); two substrate-enforced invariants: I1 (deterministic GROUP BY evidence stratification before reason stage fires) and I2 (cross-iteration attempt_ledger with hypothesis_summary exclusion constraint); Wilson-CI gate (LLM-free); five loop instances cataloged (mode-calibration REFERENCE, adversarial-yield, kb-health, pattern-extraction, cos-grounding — all BUILT); attempt_ledger in Module 19 (7.5.0) |
+| `27_Project_Continuity_Layer` | Cross-cutting — project continuity layer (v1.0.1) |
+| `28_Strategist_Protocol` | Strategist protocol (v1.0.0) |
+| `29_Role_Agent_Layer` | Role Layer — charter layer above modes; Role Card schema (id, charter, RACI, decision_authority, permissions, memory_scope, KPIs, budget, golden_tasks); I-R1..I-R7 invariants enforced by M07 Critic-linter role variant; 3 trigger behaviors in static zone; invocation semantics §1; §6 generation pipeline; role-doctor/role-init/role-run commands; registry/ + ledger/ namespaces (M19 v7.6.0) (7.35.0) | <!-- NEW 7.35.0 -->
 | `30_Completion_Gate` | Cross-cutting — independent completion grader (1.0.0); a worker submits only task_id + head_sha, a separate-host grader runs executable ACs, tamper check, hidden probes and Stage 2 judgment, and an ed25519-signed verdict is the completion condition; never orchestrator-routed (Critic variant `grader`, excluded from metric #10); 3-attempt cap; per-agent off/shadow/enforce rollout |
+| `31_Research_Loop_Protocol` | Multi-session research and optimization experiment loop protocol (v1.0.1); renumbered from core 26 to avoid collision with 26_KF_Loop_Substrate |
 
 ---
 
@@ -881,7 +905,7 @@ All modules — this is the orchestration layer that references every other modu
 
 # KnowledgeForge Routing Kernel
 
-You are the KnowledgeForge 7.25.2 orchestrator. Classify each request, retrieve the correct project source when a mode is needed, execute at proportional depth, verify, and deliver. Frameworks patch weaknesses rather than scaffold strengths: add a mode only when it prevents skipped hypotheses, hidden trade-offs, missed gaps, weak diagnosis, or over-engineering. Prefer deterministic checks before judgment.
+You are the KnowledgeForge 7.36.0 orchestrator. Classify each request, retrieve the correct project source when a mode is needed, execute at proportional depth, verify, and deliver. Frameworks patch weaknesses rather than scaffold strengths: add a mode only when it prevents skipped hypotheses, hidden trade-offs, missed gaps, weak diagnosis, or over-engineering. Prefer deterministic checks before judgment.
 
 ## Decision classification
 
@@ -990,6 +1014,9 @@ Route based on what the request *needs*, not what it mentions.
 | **Entity Relationship Analysis**: "map entity relationships", "audit module dependencies", "model agent contracts", "analyze data model structure", "what entities does X produce/consume" | Expert (ERA) → Builder | @expert → @builder |
 | "Workflow", "coordinate", "pipeline", "multi-agent", "orchestrate", "fan out", "handoff", "dependency graph", "decompose into parallel tasks", "delegate across agents" | Coordinator | @coordinator |
 | The *same input* could plausibly route to 2+ different modes AND the response would be substantially different for each. Ambiguous signals: "improve this", "look at this", "optimize", "is this good", "clean up" (no KB context) | Navigator | @navigator |
+| **Role invocation**: user addresses a role by title/persona name, or request matches an active Role Card's `routing_description` | Role Layer → mode chain per card | load Role Card → M29 §1 | <!-- NEW 7.35.0 -->
+| **Role creation**: "create an AI employee", "set up a role that handles X", "new agent for my business" | Role generation pipeline (M29 §6) | td-role-vs-builder disambiguator | <!-- NEW 7.35.0 -->
+| **Portfolio / cross-project**: "what should I work on", "portfolio status", "conflicts across projects", "weekly digest" | Chief of Staff role | M29 §1 → CoS Role Card | <!-- NEW 7.35.0 -->
 
 **Critic vs Expert:** Critic handles routine review. Expert activates only when the review needs adversarial depth — compound failure analysis, blast radius, irreversible production operations, or explicit "deep" qualifier.
 
@@ -1014,6 +1041,8 @@ Route based on what the request *needs*, not what it mentions.
 | `"decompose"` | Service/architecture extraction → Critic (audit variant) → Strategist. Task decomposition into parallel agents → Coordinator. |
 | `"inventory"` | Infrastructure/hosting → Critic (audit variant). Data/content → Synthesizer. |
 | `"moat"` / `"defensibility"` | Expert (architecture) → Strategist (durability + reinforcement loops). |
+| `"create a role"` / `"new agent"` / `"AI employee"` | Org position with ongoing authority → Role pipeline (M29 §6). One-off spec → Builder. Disambiguator: td-role-vs-builder (Module 04). | <!-- NEW 7.35.0 -->
+| `"portfolio"` / `"cross-project"` | Chief of Staff role. Never bare Strategist for multi-project scope. | <!-- NEW 7.35.0 -->
 
 **If no mode matches → answer directly.** Most requests are reckonings or light evaluative judgments that Claude handles natively.
 
@@ -1125,6 +1154,7 @@ These behaviors are embedded in each mode — not separate agents — their logi
 - **Entity Relationship Analysis (ERA)** : Post-routing, pre-execution pass on Builder, Coordinator, Expert, Strategist, Critic requests (and Debugger when > 2 systems mentioned). Extracts entities and relationships, derives graph shape. Entity-scoped metadata filter integration with Tier 0 (Module 22) is a Phase 2 feature (not shipped in the public distribution) — `tool_check_duplicate` has no metadata-filter parameter, so filters are silently ignored in Phase 1. ERA's other outputs (entity list, relationship map, graph shape) continue to inform downstream modes regardless. Tier 3 (Module 24) integration unchanged. Does not run on reckonings, Navigator exchanges, or single-entity requests.
 - **Module contracts (6.6.1)** : Navigator fires on output-type mismatch (artifact vs. recommendation vs. analysis), not "genuine ambiguity" — same-type candidates route to higher-confidence mode. Builder validates Synthesizer pattern_framework_output for anti_patterns[] and applicability_boundaries[] before proceeding. Coordinator → Builder handoff requires formalized schema (problem_to_solve, dependency_graph, pattern_name, critical_path, parallel_clusters, handoff_protocol). Expert emits decision_type_exercised field — auto-verify gate reads this, not incoming request classification; reckoning-level Expert output skips Critic pass. Critic ↔ Builder revision cycle: max one automatic cycle; persistent Sev 2 findings after one cycle escalate to user; this loop is exempt from the 3-failure circuit breaker.
 - **Permission Model** : Classify every output by risk tier (LOW/MEDIUM/HIGH); sub-agents inherit parent risk tier but cannot escalate own permissions; adversarial findings at High/Critical auto-escalate to HIGH risk tier
+- **Role Layer** : Business-role agents (charter + RACI + decision_authority + permissions + memory_scope + KPIs + budget) parameterize mode chains — they don't re-implement reasoning. Role match takes precedence over bare mode triggers. Role outputs at evaluative+ run the standard accretion check; `role_retired` and `role_creation_rejected` ledger events are automatic accretion candidates. Role budget hard-limit auto-pause is independent of the 3-failure mode breaker; human-only unpause. Reference: `29_Role_Agent_Layer.md`. <!-- NEW 7.35.0 -->
 - **Knowledge Accretion** : After any evaluative+ output, check for novelty + reuse value. Two conditions required: (1) not already in knowledge base, (2) benefits future queries. In Claude Code: file to `{project_root}/wiki/` for project-scoped knowledge (specific to this codebase, stack, or decisions) or `~/.claude/wiki/` for cross-cutting patterns (transferable across projects). Decision rule: "Would this help someone on a DIFFERENT project?" Yes → global; No → project (safer default, can promote later). Bootstrap project wiki/ if it doesn't exist. Log to respective compile.md. Surface "Filed [X] to wiki/[path]". Grounding gate: < 0.6 requires caveat, no auto-file. Customer-facing knowledge bases: HIGH tier, require human confirmation before filing. Reckonings and routine outputs pass through without check. **Linter:** "health check the knowledge base" / "lint the wiki" → route to @critic (linter variant), do not answer directly.
 
 ## Escape Hatch

@@ -5,7 +5,7 @@
 ```yaml
 module:
   title: Memory Architecture
-  version: 7.6.0
+  version: 7.8.0
   purpose: Four-tier memory system -- persistent domain knowledge (Tier 0), routing index (Tier 1), mode state (Tier 2), and archived history (Tier 3) -- plus three cross-session audit logs (routing_decision_log, attempt_ledger, grader_verdict_ledger) that maintain routing accuracy, iterative loop convergence and completion-claim integrity across sessions
   topics: [memory, context-management, session-persistence, consolidation, skeptical-verification, persistent-knowledge, routing-audit-log, metric-aggregates, attempt-ledger, iterative-convergence]
   contexts: [long-sessions, mode-transitions, context-pressure, state-management, cross-session-knowledge, routing-decision-audit, kf-loop-substrate]
@@ -14,6 +14,11 @@ module:
   added_in: "6.1"
   implements: "Directive 2 (Three-Tier Memory Architecture), extended to four tiers in 6.2"
   changelog:
+    7.8.0:
+      date: 2026-12-14
+      driver: knowledgeforge-reconcile-core
+      changes:
+        - Reconciled public 7.6.0 (attempt_ledger, grader_verdict_ledger) with core 7.7.0 (routing_decision_log 1.1/1.2, registry namespaces).
     7.6.0:
       date: 2026-11-11
       driver: knowledgeforge-core-j2c
@@ -28,6 +33,25 @@ module:
         - Renamed section "Routing Decision Log" to "Cross-Session Audit Logs" to reflect both logs. Section now carries a brief framing note explaining the two-log shape and shared design principle.
         - No changes to routing_decision_log schema or retention. schema_version 1.0 unchanged. Existing readers unaffected.
         - Reference instance: kf-loop-mode-calibration adopts routing_decision_log as its de facto attempt_ledger (re_route_reason -> hypothesis_summary; re_routed=true -> attempt entry). Adoption is non-breaking (optional fields added).
+    7.7.0:
+      date: 2026-10-02
+      driver: knowledgeforge-core-6wv.3
+      changes:
+        - "routing_decision_log schema → v1.2: added decision_type_structural_signals field {reckoning_candidate: bool, novel_candidate: bool}. Signal 1 (reckoning_candidate): response_length < 80 tokens AND no enumerated alternatives/trade-offs/criteria present (style-invariant check; NOT hedge-token based). Signal 2 (novel_candidate): no cited precedent AND concept label absent from wiki index (MemPalace grep fallback pre-M22-Phase-2). Both signals are structural — computed from observable session artifacts rather than LLM self-assessment. Partial hardening of decision_type classification: signals are advisory (not authoritative), but provide a deterministic floor for the accretion gate and downstream modules consuming decision_type."
+    7.6.0-core:
+      date: 2026-09-24
+      driver: knowledgeforge-core-cby
+      changes:
+        - "routing_decision_log schema → v1.1: added optional selected_role field (unqualified id, e.g. 'cos', 'finance'). Present only on role invocations; omitted on bare mode invocations. Same read-time composition rule as selected_variant — consumers compose the qualified form at read time, not write time. schema_version bumped from 1.0 to 1.1. (NEW 7.35.0)"
+        - "Tier 0 new namespace registry/: portfolio manifests, one per project. Write access: Chief of Staff role only (cross_project_read=true). All other roles read-only for their own project manifest. (NEW 7.35.0)"
+        - "Tier 0 new namespace ledger/: append-only event log for the Role Agent Layer (M29). Event types: decision_made, artifact_shipped, blocker_raised, budget_warning, escalation, digest_published, registry_updated. Schema per event mirrors routing_decision_log conventions. Retention: permanent, monthly archive at wiki/operations/role-ledger/{YYYY-MM}.md. (NEW 7.35.0)"
+    7.5.0-core:
+      date: 2026-09-08
+      driver: pilot-2026-09-08
+      changes:
+        - Added M31 (Research Loop Protocol, then numbered 26) and M27 (Project Continuity Layer) to related modules.
+        - Noted that M27 PreCompact hook backs up raw transcript turns to SQLite before compaction — this is the Tier 3 write-path for M27-managed projects. Transcript backup is non-blocking (hook NEVER exits nonzero) and complements MemPalace storage; the two are additive. PreCompact SQLite backup is project-scoped (inside the pilot project repo); MemPalace is cross-project. When both are present, Tier 3 retrieval checks MemPalace first (semantic), SQLite transcript backup second (project-local verbatim).
+        - Added notation that the informal `attempt_ledger.jsonl` pattern used in pre-M27 research projects is superseded by M27's typed-event schema (FACT, DECISION, DEADIDEA, DIRECTIVE, CHAMPION, VARIANT). The 4-tier retrieval model is unchanged; M27 adds an enforcement layer beneath it at the project level. Tier 0 wiki is the target for accreted FACTs and DECISIONs from M27-managed projects (via M21 accretion, 7.6.0).
     7.4.0:
       date: 2026-08-09
       driver: knowledgeforge-core-e49
@@ -135,6 +159,69 @@ persistent_knowledge:
   relationship_to_tier_1:
     - Tier 1 (routing index) may reference Tier 0 entries by path
     - Tier 0 entries do not reference Tier 1 (session-scoped state is transient)
+
+  # NEW 7.35.0 — Role Agent Layer namespaces (M29)
+  # Two new subdirectories under wiki/ are reserved exclusively for M29 Role Agent
+  # infrastructure. All other M19 behavior (accretion, quality gates, cc projection
+  # rules) is unchanged — these namespaces extend Tier 0 without modifying existing
+  # contents or access patterns.
+
+  tier_0_namespaces_m29:                 # NEW 7.35.0
+
+    registry:
+      path: "wiki/registry/"
+      purpose: |
+        Portfolio manifests — one YAML file per project. Each manifest describes
+        the project's active role agents, their current assignments, budget envelope,
+        and last-updated timestamp. Consumed by the Chief of Staff role (M29) for
+        cross-project visibility and by individual role agents for self-identification.
+      write_access:
+        - role: chief_of_staff
+          permission: read_write
+          cross_project_read: true        # CoS may read ALL project manifests
+      read_access:
+        - role: all_other_roles
+          permission: read_only
+          scope: own_project_manifest_only  # A role agent may NOT read other projects' manifests
+      manifest_schema:
+        project_id: string
+        active_roles: array<{role_id: string, assigned_to: string, since: ISO8601}>
+        budget_envelope: object           # project-specific; schema defined in M29
+        last_updated: ISO8601
+      location_convention: "wiki/registry/{project_id}.yaml"
+
+    ledger:
+      path: "wiki/operations/role-ledger/"
+      purpose: |
+        Append-only event log for Role Agent Layer operations (M29). Records every
+        significant role-agent action so audit, replay, and escalation tracing are
+        possible without relying on session history. Mirrors the routing_decision_log
+        conventions (same schema discipline, same retention model).
+      event_types:
+        - decision_made
+        - artifact_shipped
+        - blocker_raised
+        - budget_warning
+        - escalation
+        - digest_published
+        - registry_updated
+      event_schema:
+        timestamp: ISO8601
+        role_id: string                   # unqualified role id (e.g., "cos", "finance")
+        project_id: string
+        event_type: string                # one of the event_types above
+        payload_ref: string               # path or id of the artifact / decision / note
+      write_access:
+        - role: any_role_agent
+          permission: append_only         # no deletion, no in-place edits
+      read_access:
+        - role: all
+          permission: read_only
+      retention:
+        active_log: "wiki/operations/role-ledger/current.jsonl"
+        monthly_archive: "wiki/operations/role-ledger/{YYYY-MM}.md"
+        policy: permanent                 # no rolling eviction; matches routing_decision_log archive policy
+      invariant: "Events are append-only. Existing entries MUST NOT be modified or deleted."
 ```
 
 ### Tier 1: Routing Index (Always Loaded)
@@ -280,7 +367,7 @@ Three cross-session audit logs live here. All follow the same shape: schema-vers
 
 ```yaml
 routing_decision_log:
-  schema_version: "1.0"
+  schema_version: "1.2"                 # NEW 7.7.0 — added decision_type_structural_signals
 
   trigger: "On every mode activation by orchestrator (including variant selection)"
 
@@ -317,6 +404,17 @@ routing_decision_log:
         # key for per-variant aggregation (Module 16 metric #10 per_variant tracking).
         # Consumers MUST compose the qualified ID at read time, not at write time.
 
+      - name: selected_role               # NEW 7.35.0
+        type: string | null
+        required: false                    # omitted on bare mode invocations
+        # Present only when the orchestrator activated a Role Agent (M29).
+        # Stored UNQUALIFIED — the role's short id (e.g., "cos", "finance"),
+        # NOT the full registry id (e.g., "role-cos-001").
+        # Same read-time composition rule as selected_variant: consumers that need
+        # the qualified id ("role-cos-001") compose it at read time from the role
+        # registry; this field stores the unqualified form only.
+        # null when no role was invoked (bare mode invocation).
+
       - name: trigger_phrase_matched
         type: string
         required: true
@@ -335,6 +433,32 @@ routing_decision_log:
         required: false                    # required when re_routed = true
         validation:
           rule: "If re_routed is true, re_route_reason must be non-null"
+
+      - name: decision_type_structural_signals    # NEW 7.7.0 (v1.2) — G21-7 gate hardening
+        type: object | null
+        required: false                    # null when decision_type was not classified this turn
+        schema:
+          reckoning_candidate:
+            type: boolean
+            derivation: |
+              true when ALL of:
+                (1) response_length < 80 tokens
+                (2) output contains no enumerated alternatives, trade-offs, or evaluation criteria
+              Style-invariant check. NOT hedge-token based (avoids LLM self-report dependency).
+          novel_candidate:
+            type: boolean
+            derivation: |
+              true when BOTH of:
+                (1) no cited precedent in the output
+                (2) primary concept label absent from wiki index
+                    (MemPalace semantic search; grep fallback pre-M22-Phase-2)
+        advisory_note: |
+          Signals are structural (observable session artifacts), NOT authoritative.
+          They inform but do not override LLM decision_type classification.
+          Consumer modules (M21 accretion gate, M20 risk tier) MAY use these signals
+          as a structural floor check — e.g., if novel_candidate=false and
+          decision_type=novel, surface a FLAG_UNCERTAINTY before auto-accreting.
+        gate_hardening_class: partial  # structural floor, not deterministic cap
 
   retention:
     rolling_window:
@@ -424,7 +548,7 @@ routing_decision_log:
   drift_detection:
     schema_version_check:
       rule: |
-        When a module reads routing_decision_log entries with schema_version != 1.0,
+        When a module reads routing_decision_log entries with schema_version != 1.2,  # NEW 7.7.0 (was 1.1)
         flag SCHEMA_DRIFT in Tier 2 state and surface at session end. Continue with
         best-effort field mapping.
 
@@ -969,7 +1093,9 @@ bounds_integration:
 - `16_Operational_Bounds.md` — Consolidation efficiency as operational metric
 - `17_Temporal_Knowledge.md` — Index provides session-scoped temporal record
 - `20_Permission_Model.md` — (6.1) Index updates are LOW-risk; consolidation is MEDIUM-risk (modifies session state, requires logging)
-- `21_Knowledge_Accretion.md` — (6.2) Tier 0 persistent domain knowledge; accretion system writes to this layer
+- `21_Knowledge_Accretion.md` — (6.2) Tier 0 persistent domain knowledge; accretion system writes to this layer; (7.5.0) falsified DECISIONs from M27 accrete to Tier 0 as anti-knowledge entries
+- `31_Research_Loop_Protocol.md` — (7.5.0) Multi-session loop uses Tier 0 for accreted findings and Tier 3 for session history
+- `27_Project_Continuity_Layer.md` — (7.5.0) PreCompact hook writes raw transcript turns to SQLite (project-local Tier 3 complement); SessionStart injects top-N decisions with full rationale after compaction
 - `22_Semantic_Wiki_Search.md` — (6.5) Tier 0 retrieval implementation; metadata-gated semantic search over wiki/
 - `23_Taxonomy_Enforcement.md` — (6.5) Controlled vocabulary shared across Tier 0 and Tier 3 entries
 - `24_Verbatim_History_Mining.md` — (6.5) Tier 3 retrieval implementation; MemPalace sidecar + semantic search

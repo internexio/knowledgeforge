@@ -5,13 +5,25 @@
 ```yaml
 module:
   title: Grounding Scores
-  version: 6.5.0
+  version: 6.6.0
   purpose: Assign trust levels (0.0–1.0) to every piece of knowledge based on acquisition method and verification status
   topics: [grounding, trust, knowledge-quality, verification, epistemics, accretion-gating]
   contexts: [knowledge-management, decision-support, fact-checking, agent-reasoning]
   difficulty: advanced
   related: [05_Expert_Agent_Example, 07_Critic_Agent, 12_Calibration_Layer, 14_Metacognitive_Monitor, 16_Operational_Bounds, 17_Temporal_Knowledge, 18_Salience_Allocation, 19_Memory_Architecture, 20_Permission_Model, 21_Knowledge_Accretion]
   changelog:
+    6.6.0: |
+      - Added cap-not-floor structural grounding discipline (art_cf5c0168 approval).
+        grounding_score = min(structural_cap, llm_component). Structure disciplines upward overclaiming;
+        conservative self-assessment passes through unchanged.
+        Evidence tiers: Tier 0 (0 tool_call_successes) → cap 0.20; Tier 1 (1–3) → cap 0.60;
+        Tier 2 (4+) → cap 0.80; Tier X (human_review_signal) → cap 1.00;
+        Tier X- (verifier_signoff, no human) → cap 0.90.
+        Schema adds grounding_structural_cap, grounding_evidence_count, grounding_llm_component.
+        Legacy entries: grounding_structural_cap=null; grounding_score falls back to llm_component.
+        Synthesizer on inline examples routes through adversarial-critic by default to earn
+        verifier_signoff (cap 0.90) before accreting.
+        Impacts: M14 6.7.0 (gaming detection extended), M21 note update.
     6.2.0: |
       - Grounding scores gate accretion quality — candidates below 0.6 require caveat (Module 21 integration)
       - Added accretion-specific grounding rules
@@ -25,6 +37,12 @@ module:
 ---
 
 ## Core Approach
+
+> **Version note:** As of v6.6.0, `grounding_score` for new entries is computed as
+> `min(grounding_structural_cap, grounding_llm_component)`. Legacy entries carry
+> `grounding_structural_cap: null` and fall back to the original `llm_component` value.
+> All downstream gates (M21 accretion, M20 risk tier, propagation formula) consume
+> `grounding_score` — semantics unchanged for consumers.
 
 Not all knowledge is equally trustworthy. An API response is more reliable than an LLM inference. A verified fact is more reliable than an unverified claim. Grounding Scores make this trust hierarchy explicit so agents make grounding-aware decisions.
 
@@ -87,6 +105,90 @@ grounding_levels:
       - "I believe the answer is X (no supporting evidence available)"
       - "This should work based on general knowledge"
     verification: Must verify before any consequential use
+```
+
+---
+
+## Structural Grounding Cap (v6.6.0)
+
+Structure disciplines upward overclaiming. A mode that self-assigns 0.9 with no observable evidence is capped at 0.20 — below the accretion gate. Conservative self-assessment passes through unchanged.
+
+```yaml
+structural_cap_formula:
+  # grounding_score = min(grounding_structural_cap, grounding_llm_component)
+  # When grounding_structural_cap is null (legacy entry): grounding_score = grounding_llm_component
+
+  evidence_tiers:
+    tier_X_human:
+      condition: "human_review_signal in provenance.signals[]"
+      cap: 1.00
+      rationale: Human review is the only mechanism-independent verifier. Full trust.
+    tier_X_verifier:
+      condition: "verifier_signoff in provenance.signals[] (no human_review_signal)"
+      cap: 0.90
+      rationale: Adversarial critic provides process independence only (separate instantiation,
+                 same model class). Per wiki/architecture soft-gate entry Gap 3, this is not
+                 mechanism independence. Cap below 1.0 reflects that gap.
+    tier_2:
+      condition: "tool_call_successes >= 4"
+      cap: 0.80
+      taxonomy_alignment: Computed from Grounded Data
+      rationale: Multiple independent tool results — multi-source verified.
+    tier_1:
+      condition: "1 <= tool_call_successes <= 3"
+      cap: 0.60
+      taxonomy_alignment: High-Confidence Inference
+      rationale: Evidence present; meets accretion threshold but with reduced headroom.
+    tier_0:
+      condition: "tool_call_successes == 0 AND no verifier signal"
+      cap: 0.20
+      taxonomy_alignment: LLM Output with Some Support
+      rationale: Pure reasoning. Below accretion gate (0.6). Cannot auto-accrete regardless
+                 of self-assessed confidence.
+
+  tool_call_successes:
+    definition: "Count of tool calls that returned a result (not an error) during this
+                 output's reasoning chain. Fully deterministic — observable from session structure."
+    counts_as_success: "tool_use block followed by tool_result block with non-error content"
+    does_not_count: "tool calls that returned errors, empty results, or were not used in reasoning"
+
+  tier_precedence: "Tier X overrides count-based tiers. human_review_signal overrides verifier_signoff."
+
+  degraded_mode_composition:
+    # M15 G15-5 degraded mode ceiling (WebSearch fallback cap at 0.60) competes with structural cap.
+    formula: "grounding_score = min(degraded_mode_ceiling_if_applicable, grounding_structural_cap, grounding_llm_component)"
+    note: "Degraded mode ceiling is the more restrictive constraint when tool_call_successes >= 4."
+
+schema_additions:
+  grounding_structural_cap:
+    type: "float | null"
+    values: "0.20 | 0.60 | 0.80 | 0.90 | 1.00 (from evidence tier) | null (legacy)"
+    null_behavior: "Legacy entries: grounding_score falls back to grounding_llm_component"
+
+  grounding_evidence_count:
+    type: int
+    value: "Count of tool_call_successes that determined the tier"
+    purpose: "Audit trail — allows M14 gaming-detection and linter to flag zero-evidence candidates"
+
+  grounding_llm_component:
+    type: "float (0.0–1.0)"
+    value: "LLM self-assessed score using the score taxonomy above"
+    note: "Preserved for auditability and calibration tracking. Was the sole grounding_score in pre-6.6.0 schema."
+
+  grounding_score:
+    type: "float (0.0–1.0)"
+    derivation: "min(grounding_structural_cap, grounding_llm_component) when cap is not null; grounding_llm_component for legacy entries"
+    consumed_by: "All downstream gates — semantics unchanged"
+
+synthesizer_routing_rule:
+  context: "Synthesizer operating on user-provided inline examples (no tool calls needed) is
+             capped at Tier 0 (0.20) in v1 — there is no deterministic way to count inline
+             evidence. This is a known v1 limitation."
+  operational_rule: "Synthesizer accretion candidates route through adversarial-critic by
+                     default before accreting. This earns verifier_signoff, lifting cap to 0.90.
+                     Alternatively: read examples from files rather than receiving inline
+                     (adds tool_call_successes, moves to Tier 1+)."
+  v2_deferred: "Count user-provided structured artifacts as evidence signals (deferred)."
 ```
 
 ---
@@ -239,6 +341,10 @@ monitor_integration:
     - If yes: FLAG_UNCERTAINTY
     - Monitor checks: are grounding scores suspiciously high (all 1.0 without verification)?
     - If yes: flag for review — possible score gaming
+    - Monitor checks (v6.6.0 extension): Tier 1 candidate (grounding_structural_cap=0.60,
+      grounding_evidence_count 1–3) where tool results are unreferenced in output body
+    - If yes: FLAG_UNCERTAINTY — "Tier 1 grounding cap claimed but tool results not referenced
+      in output. Possible irrelevant tool calls used to clear accretion gate."
 ```
 
 ### With Calibration Layer (12_Calibration_Layer)

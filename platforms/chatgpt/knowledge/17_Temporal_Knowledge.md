@@ -426,7 +426,7 @@ Every entry filed through the accretion system carries temporal metadata that in
 ```yaml
 accretion_temporal_schema:
   created: [ISO datetime — when the knowledge was produced]
-  source_session: redacted
+  source_session: [session identifier — provenance tracking]
   staleness_risk: [stable | slow_decay | fast_decay]
   
   staleness_windows:

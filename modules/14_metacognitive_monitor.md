@@ -5,13 +5,18 @@
 ```yaml
 module:
   title: Metacognitive Monitor
-  version: 6.7.0
+  version: 6.8.0
   purpose: Supervisory layer that detects agent failure and user-side session degradation before bad output is produced, triggering appropriate interventions
   topics: [monitoring, failure-detection, intervention, metacognition, agent-safety, user-health, skeptical-verification, accretion-monitoring]
   contexts: [agent-execution, workflow-monitoring, quality-assurance, escalation, session-health]
   difficulty: advanced
   related: [03_Coordination_Patterns, 09_Debugger_Agent, 12_Calibration_Layer, 15_Grounding_Scores, 16_Operational_Bounds, 18_Salience_Allocation, 19_Memory_Architecture, 20_Permission_Model, 21_Knowledge_Accretion]
   changelog:
+    6.8.0:
+      date: 2026-12-14
+      driver: knowledgeforge-reconcile-core
+      changes:
+        - Reconciled public 6.7.0 (iteration_scope, Module 26) with core 6.7.0 (Tier 1 grounding cap gaming check). Both changes are kept; the colliding core key is suffixed -core.
     6.7.0:
       date: 2026-08-12
       driver: knowledgeforge-core-31l
@@ -21,6 +26,13 @@ module:
           and cross-iteration plateau detection (Module 26 KF-LOOP Substrate monitor, which
           operates across full loop cadences spanning multiple sessions). The two checks are
           complementary and non-overlapping in scope.
+    6.7.0-core: |
+      - Extended gaming_detection in grounding score integration (M15 v6.6.0 cap-not-floor).
+        New check: Tier 1 candidate (grounding_structural_cap=0.60, evidence_count 1–3) where
+        tool results are unreferenced in the output body → FLAG_UNCERTAINTY with message
+        "Tier 1 grounding cap claimed but tool results not referenced in output. Possible
+        irrelevant tool calls used to clear accretion gate." This is the compensating control
+        for residual Tier 0→1 farmability accepted in M15 v6.6.0.
     6.6.0: |
       - Added Check 6: Vision Principle Drift Detection — fires when Builder or Strategist output explicitly contradicts a stated vision principle; once per session per principle; requires wiki/vision.md to be present. Source: plans/kf-vision-roadmap-spec.md
     6.2.0: |
@@ -519,6 +531,32 @@ calibration_integration:
 ### With Grounding Scores (15_Grounding_Scores)
 
 Monitor verifies agents aren't building on low-grounding knowledge without flagging it.
+
+```yaml
+grounding_gaming_detection:
+  # Extended in v6.7.0 (M15 v6.6.0 cap-not-floor integration)
+  existing_checks:
+    - "Building conclusions on premises with grounding < 0.4 → FLAG_UNCERTAINTY"
+    - "All grounding scores suspiciously at 1.0 without verification → flag for review"
+  new_check_v6_7:
+    condition: |
+      Accretion candidate has grounding_structural_cap == 0.60 (Tier 1: 1–3 tool_call_successes)
+      AND the tool results are NOT referenced in the output body
+    detection: |
+      Read grounding_evidence_count field (M15 v6.6.0 schema). If 1–3 AND output body
+      contains no inline reference to tool results (file contents quoted, command output
+      cited, etc.) → trigger.
+    severity: warning
+    intervention: FLAG_UNCERTAINTY
+    message: |
+      "Tier 1 grounding cap claimed (grounding_structural_cap=0.60, evidence_count={n})
+       but tool results are not referenced in the output body. Possible irrelevant tool
+       calls used to clear the M21 accretion gate. Review grounding assignment."
+    rationale: |
+      Tier 1 cap (0.60) exactly equals M21 accretion gate threshold. One irrelevant tool call
+      plus a self-assessed score of ≥ 0.60 clears accretion without genuine evidence.
+      This check is the compensating control for that accepted residual farmability.
+```
 
 ### With Operational Bounds (16_Operational_Bounds)
 

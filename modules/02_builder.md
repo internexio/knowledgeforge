@@ -16,7 +16,7 @@ module:
       date: 2026-04-29
       changes:
         - Pre-registration git protocol — added skip_conditions (rapid prototyping, hotfix, explicit opt-out) and deviation rationale requirement for exploratory commits
-        - 7.0.0 had commit prefixes and tagging; missing when NOT to pre-register and what exploratory commits must include. Source: plans/ai-research-skills-integration.md ([project]-swd.10)
+        - 7.0.0 had commit prefixes and tagging; missing when NOT to pre-register and what exploratory commits must include. Source: plans/ai-research-skills-integration.md (nightwatch-swd.10)
     7.0.0:
       date: 2026-04-14
       changes:

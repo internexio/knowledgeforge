@@ -5,12 +5,12 @@
 ```yaml
 module:
   title: Operational Bounds
-  version: 7.4.0
+  version: 7.6.0
   purpose: Maintain key agent operational metrics within defined ranges and trigger corrective behavior when metrics drift
-  topics: [operational-safety, metric-monitoring, bounds-checking, corrective-action, chronic-drift, cache-efficiency, circuit-breakers, mode-selection-accuracy]
-  contexts: [agent-operations, quality-assurance, cost-management, reliability, routing-correctness]
+  topics: [operational-safety, metric-monitoring, bounds-checking, corrective-action, chronic-drift, cache-efficiency, circuit-breakers, mode-selection-accuracy, role-accuracy, role-budget]
+  contexts: [agent-operations, quality-assurance, cost-management, reliability, routing-correctness, role-agent-layer]
   difficulty: advanced
-  related: [00_Orchestrator, 03_Coordination_Patterns, 04_Specification_Templates, 05_Expert_Agent_Example, 07_Critic_Agent, 10_Strategist_Agent, 13_Decision_Classification, 14_Metacognitive_Monitor, 15_Grounding_Scores, 18_Salience_Allocation, 19_Memory_Architecture, 20_Permission_Model, 30_Completion_Gate]```
+  related: [00_Orchestrator, 03_Coordination_Patterns, 04_Specification_Templates, 05_Expert_Agent_Example, 07_Critic_Agent, 10_Strategist_Agent, 13_Decision_Classification, 14_Metacognitive_Monitor, 15_Grounding_Scores, 18_Salience_Allocation, 19_Memory_Architecture, 20_Permission_Model, 29_Role_Agent_Layer, 30_Completion_Gate]```
 
 ---
 
@@ -348,6 +348,108 @@ mode_selection_accuracy:
       - Trigger Module 04 trigger_disambiguator review
       - Halt chains using affected variant until taxonomy resolved
 
+  # NEW 7.35.0 — per-role accuracy extension
+  per_role_accuracy:
+    measurement:
+      type: deterministic
+      formula: "1 - (wrong_role_invocations / total_role_invocations_for_role)"
+      window: rolling 100 invocation events per role
+      data_source: Module 19 routing_decision_log (role_id dimension)
+
+    tracking:
+      scope: per active role defined in Module 29 Role Agent Layer
+      dimension: role_id (from M29 role schema)
+      rolling_average_window: 100 invocation events per role
+
+    healthy_range:
+      per_role: ">= 85%"
+
+    below_85_per_role:
+      diagnosis: >
+        Per-role invocation accuracy below threshold — role's routing_description
+        has likely drifted or collides with another role's routing_description.
+      severity: notification
+      corrective_action:
+        - Trigger routing_description collision audit for the affected role
+        - Recheck M29 schema invariant I-R5 (routing_description uniqueness)
+        - Compare affected role's routing_description against all sibling roles in the same M29 registry
+        - If collision confirmed: update routing_description to eliminate overlap, re-index role
+
+    rationale: |
+      M29 roles are routed by routing_description text. Accuracy < 85% signals
+      description collision — two roles claim the same invocation space. I-R5
+      in M29 states routing_descriptions must be mutually non-overlapping.
+      Deterministic first: re-routing rate in the per-role dimension is the proxy.
+
+    check_frequency:
+      primary: every_chain_completion (same cadence as variant accuracy)
+      aggregation: weekly (writes to tier_2_metric_aggregates alongside variant data)
+
+    data_source:
+      primary: Module 19 routing_decision_log (role_id dimension)
+      historical: Module 19 tier_2_metric_aggregates (post-window)
+
+  benchmark_accuracy:  # NEW 7.5.0 (G16-4) — static labeled baseline
+    measurement:
+      type: deterministic
+      method: |
+        Run: kf-route-test --benchmark
+        Compare routing output to expected_mode + expected_variant in tests/routing_benchmark.yaml.
+        No LLM at evaluation time — label comparison only.
+        Correct when: actual mode matches expected_mode AND
+                      actual variant matches expected_variant (when expected_variant is non-null).
+        For expected_mode: [a, b] lists, match on either.
+      source_file: tests/routing_benchmark.yaml
+      total_cases: 90
+      overlap_pair_breakdown:
+        - pair: "critic.linter vs critic.audit"
+          cases: 15
+        - pair: "expert.research vs expert.regular"
+          cases: 10
+        - pair: "critic (routine) vs expert (adversarial depth)"
+          cases: 10
+        - pair: "builder vs calibrator"
+          cases: 10
+        - pair: "coordinator vs builder"
+          cases: 10
+        - pair: "synthesizer vs expert"
+          cases: 8
+        - pair: "debugger vs expert"
+          cases: 8
+        - pair: "clear-cut calibration"
+          cases: 14
+        - pair: "navigator (genuine ambiguity)"
+          cases: 5
+
+    healthy_range:
+      overall: ">= 90%"
+      non_ambiguous: ">= 95%"
+        # non_ambiguous: cases with difficulty == easy or medium (navigator hard cases excluded)
+      overlap_pairs: ">= 88%"
+        # Harder threshold relaxed — overlap pairs are intentionally near the decision boundary
+
+    below_90_overall:
+      severity: notification
+      corrective_action:
+        - Identify failing pairs by disambiguation_pair dimension
+        - Audit trigger phrases for failing pair in Module 04 trigger_disambiguator
+        - Add targeted examples to the orchestrator's signal collision resolution table
+
+    below_80_overall:
+      severity: escalation
+      corrective_action:
+        - ESCALATE
+        - Halt chain starts until routing review completes
+        - Run adversarial calibration immediately rather than weekly
+
+    update_policy: |
+      Benchmark is a fixed dataset — accuracy is only meaningful against a stable baseline.
+      To add or modify cases, file a new bead; the update ships as a versioned increment
+      (v1.1, v1.2, ...). Benchmark version is stored in tests/routing_benchmark.yaml header.
+      Re-baseline health_range targets when benchmark version increments.
+
+    run_frequency: on_demand (health checks, pre-release); automated weekly alongside calibration
+
   calibration_drift:
     rule: "If adversarial-sample failure rate exceeds (1 - primary_measurement) by > 5pp, primary is under-counting"
     severity: notification
@@ -361,16 +463,87 @@ mode_selection_accuracy:
     logging). Variant-level disaggregation is mandatory. Re-routing rate is the
     deterministic proxy (KF "Deterministic first" meta-principle); adversarial
     sampling is the calibration check. Module 19 routing_decision_log is the
-    data source.
+    data source. Benchmark (7.5.0) adds a fully deterministic static accuracy
+    measurement as complement to the live re-routing rate.
 
   check_frequency:
     primary: every_chain_completion
     calibration: weekly
+    benchmark: weekly (alongside calibration) + on_demand
     aggregation: weekly (writes to tier_2_metric_aggregates)
 
   data_source:
     primary: Module 19 routing_decision_log (live entries)
     historical: Module 19 tier_2_metric_aggregates (post-window)
+    benchmark: tests/routing_benchmark.yaml (static labeled cases)
+```
+
+---
+
+### 11. Role Budget Circuit Breaker (7.4) # NEW 7.35.0
+
+```yaml
+# NEW 7.35.0
+role_budget_circuit_breaker:
+  purpose: >
+    Independent budget-triggered pause for individual roles defined in Module 29
+    Role Agent Layer. Fires when a role's tokens_per_period hard limit is reached.
+    Independent of the mode failure-count circuit breaker (metric #6) — the two
+    breakers operate in orthogonal dimensions and neither's state implies the other's.
+
+  independence:
+    from_mode_breaker: >
+      This breaker fires regardless of mode failure count. Mode breaker fires
+      regardless of budget state. They cannot suppress or reset each other.
+
+  soft_limit:
+    threshold_pct: 80
+    threshold_label: soft_limit_pct
+    action: emit budget_warning ledger event
+    pause: false
+    description: >
+      When a role's cumulative token usage in the current period reaches 80% of
+      its budget.tokens_per_period value, emit a budget_warning event to the
+      ledger. No pause. Informational only — allows operators to adjust before
+      the hard limit fires.
+
+  hard_limit:
+    threshold_pct: 100
+    threshold_label: hard_limit_pct
+    action: auto-pause role
+    pause: true
+    description: >
+      When a role's cumulative token usage reaches 100% of its
+      budget.tokens_per_period value, the role stops accepting new invocations.
+      In-flight invocations already started complete normally; only new
+      invocations are blocked.
+
+  unpause:
+    who: human-only
+    agents_cannot_unpause: true
+    description: >
+      No agent, orchestrator, or automated process may unpause a role paused by
+      the budget circuit breaker. Human operator intervention is required. This
+      applies universally — even the orchestrating agent that triggered the role
+      cannot self-unpause.
+
+  tracking:
+    per_role: true
+    measurement: cumulative token usage per role per budget period
+    data_source: Module 19 routing_decision_log (role_id + token_count dimension)
+    check_frequency: every_role_invocation_completion
+    ledger_events:
+      - budget_warning   # emitted at 80%
+      - role_paused      # emitted at 100%
+      - role_unpaused    # emitted on human unpause
+
+  rationale: |
+    Role-level budgets from M29 schema (budget.tokens_per_period) require a
+    matching enforcement mechanism. Cost bounds (metric #4) operate at the
+    agent/deployment level — they cannot enforce per-role limits. This breaker
+    fills that gap. Human-only unpause prevents automated runaway spending.
+    The 80%/100% split mirrors the metric #4 approaching_ceiling/over_ceiling
+    pattern, making operator mental models consistent across cost controls.
 ```
 
 ### 11. First-Attempt Pass Rate (Completion Gate, 7.4.0)
@@ -442,6 +615,9 @@ grader_false_pass_rate:
 | first_attempt_pass_rate significant jump or > 0.9 (metric #11) | Human re-verifies the last 5 PASS verdicts for that agent; tighten registration ACs; consider grader gaming |
 | threshold_clustering > 0.5 (metric #12) | Audit Stage 2 for uniform-score gaming (Module 15); add canaries near the threshold |
 | Any grader false pass (metric #13) | kf-grade canary add-from; re-run canary suite; review the AC set that admitted it |
+| Per-role accuracy < 85% (metric #10 per-role) | Trigger routing_description collision audit; recheck M29 I-R5; compare sibling routing_descriptions | # NEW 7.35.0
+| Role token usage at 80% of period budget (metric #14) | Emit budget_warning ledger event; no pause | # NEW 7.35.0
+| Role token usage at 100% of period budget (metric #14) | Auto-pause role (no new invocations); human-only unpause | # NEW 7.35.0
 
 ---
 
@@ -570,6 +746,16 @@ default_bounds:
     minimum_reduction: 20%
     check_frequency: every_consolidation_event
     
+  # NEW 7.35.0
+  role_budget_circuit_breaker:
+    soft_limit_pct: 80
+    hard_limit_pct: 100
+    action_at_soft: emit_budget_warning
+    action_at_hard: pause_role
+    unpause: human_only
+    check_frequency: every_role_invocation_completion
+    independent_of_mode_breaker: true
+
   logging:
     log_all_bound_violations: true
     log_corrective_actions: true
@@ -652,6 +838,15 @@ clustering_alarm:
   len(pass_min_scores) < 10                             -> false
   share(min_score == threshold) > 0.5                   -> true
   else                                                  -> false
+**role_budget_circuit_break (metric #14):** # NEW 7.35.0
+```
+inputs:  tokens_used (int), tokens_per_period (int), soft_limit_pct (float), hard_limit_pct (float)
+outputs: decision (allow | warn | pause)
+
+truth table:
+  tokens_used / tokens_per_period < soft_limit_pct                           → allow
+  tokens_used / tokens_per_period >= soft_limit_pct AND < hard_limit_pct     → warn  (emit budget_warning; allow invocation)
+  tokens_used / tokens_per_period >= hard_limit_pct                          → pause (block new invocations; human-only unpause)
 ```
 
 ### Testability Rule

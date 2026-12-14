@@ -5,7 +5,7 @@
 ```yaml
 module:
   title: Permission Model
-  version: 7.2.1
+  version: 7.3.0
   purpose: Layered permission system that classifies action risk, enforces capability restrictions per sub-agent, and gates autonomous behavior with human checkpoints
   topics: [permissions, risk-classification, capability-restriction, autonomous-governance, sub-agent-safety, accretion-permissions, verifier-tool-grants]
   contexts: [autonomous-deployment, sub-agent-architecture, mode-chains, production-safety, separate-agent-verification]
@@ -97,6 +97,15 @@ risk_escalation:
     rule: "Adversarial verification finding escalates risk tier."
     trigger: Critic adversarial pass surfaces severity 2+ issue
     action: Escalate to HIGH regardless of original tier
+    schema_enforcement:  # NEW 7.2.0 — hardening gate upstream of escalation
+      ref: "Module 07 v7.8.0 §Required Fields by Severity"
+      rule: |
+        Severity escalation is only valid when the finding carries required schema fields.
+        High findings without evidence_anchor are deterministically downgraded to Medium
+        before reaching this escalation gate — they cannot trigger HIGH escalation.
+        Critical findings without blast_radius are downgraded to High.
+        Downgrade is mechanical (schema check), not semantic re-evaluation.
+      effect: "Prevents pure-LLM severity assertions from driving risk-tier escalation without evidence anchoring."
     
   domain_escalation:
     rule: "ODS-to-COS bridging is always HIGH."

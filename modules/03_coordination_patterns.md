@@ -5,23 +5,38 @@
 ```yaml
 module:
   title: Agent Coordination Patterns
-  version: 7.7.0
+  version: 7.9.0
   purpose: Design multi-agent workflows by mapping dependencies first, then deriving the coordination pattern from the graph
   topics: [coordination, multi-agent, workflows, handoffs, orchestration, dependency-mapping, verification, capability-restriction, handoff-contract-registry]
   contexts: [complex-tasks, agent-teams, workflow-design, mode-handoff-validation]
   difficulty: advanced
   related: [00_Orchestrator, 01_Navigator_Agent, 02_Builder_Agent, 04_Specification_Templates, 05_Expert_Agent_Example, 07_Critic_Agent, 08_Synthesizer_Agent, 09_Debugger_Agent, 10_Strategist_Agent, 11_Calibrator_Agent, 14_Metacognitive_Monitor, 16_Operational_Bounds, 18_Salience_Allocation, 19_Memory_Architecture, 20_Permission_Model, 30_Completion_Gate]
   changelog:
+    7.9.0:
+      date: 2026-12-14
+      driver: knowledgeforge-reconcile-core
+      changes:
+        - Reconciled public 7.7.0 (hc-worker-to-grader) with core 7.8.0 (role_context fields, hc-coordinator-to-builder registered). Registry now holds 15 contracts. Core entries 7.8.0 and 7.7.0 are kept; the colliding 7.7.0 key is suffixed -core.
     7.7.0:
       date: 2026-11-11
       driver: knowledgeforge-core-j2c
       changes:
-        - Handoff Contract Registry: added Contract F, hc-worker-to-grader (external worker to Completion Gate grader, Module 30). Payload is exactly {task_id, head_sha}; fallback_path escalate_to_user, silent-pass NEVER allowed. Registry now has 14 entries.
+        - "Handoff Contract Registry: added Contract F, hc-worker-to-grader (external worker to Completion Gate grader, Module 30). Payload is exactly {task_id, head_sha}; fallback_path escalate_to_user, silent-pass NEVER allowed. Registry now has 14 entries."
+    7.8.0:
+      date: 2026-10-02
+      driver: knowledgeforge-core-6wv.6
+      changes:
+        - "G21-9: Added anti_patterns and applicability_boundaries as required fields in hc-builder-to-adversarial-critic payload schema and hc-coordinator-to-builder builder_output_contract. Two new validation_checks added to hc-builder-to-adversarial-critic (anti_patterns_present: array non-empty; applicability_boundaries_present: field non-null). Converts terminal state conditions #3 (boundaries explicit) and #4 (anti-patterns documented) from LLM-judged to schema-enforced (presence check). hc-coordinator-to-builder gains a builder_output_contract section declaring these as expected output fields. Registry count unchanged (14 entries). Cross-ref: M21 v7.9.0 terminal state conditions #3/#4 note."
+    7.7.0-core:
+      date: 2026-09-24
+      driver: knowledgeforge-core-cby.7
+      changes:
+        - "Parameterized 5 mode-facing handoff contracts for optional role context (NEW 7.35.0). Contracts extended: hc-expert-to-builder, hc-strategist-to-builder, hc-synthesizer-to-builder, hc-expert-to-strategist, hc-coordinator-to-builder. Each gains an optional role_context object with three subfields (charter, permissions, memory_scope — all required:false). Receiving-side semantics: permissions narrows tool access to role's tools_allow list; memory_scope narrows write targets to role's write namespaces; charter is advisory. Absence of role_context: mode executes normally with no constraints. hc-coordinator-to-builder promoted from coordination_handoff_schema prose to a formal registry entry (registry count 13→14). No existing validation_checks or required fields changed."
     7.6.0:
       date: 2026-08-09
       driver: knowledgeforge-core-e49
       changes:
-        - Added response_schema to hc-strategist-to-builder — worked example of the upstream_invalidation signal (Module 04 7.4.0). Builder returns verdict enum plus optional upstream_invalidation populated when a discovered constraint invalidates the Strategist recommendation. Three validation checks: ui-check-1 (cross-field — all four subfields non-null when upstream_invalidation is non-null), ui-check-2 (enum-membership — severity ∈ {Sev1, Sev2, Sev3}), ui-check-3 (cross-field — Sev2/Sev3 requires evidence_ref non-null and resolves). Registry count stays 13 — no new contract added.
+        - "Added response_schema to hc-strategist-to-builder — worked example of the upstream_invalidation signal (Module 04 7.4.0). Builder returns verdict enum plus optional upstream_invalidation populated when a discovered constraint invalidates the Strategist recommendation. Three validation checks: ui-check-1 (cross-field — all four subfields non-null when upstream_invalidation is non-null), ui-check-2 (enum-membership — severity ∈ {Sev1, Sev2, Sev3}), ui-check-3 (cross-field — Sev2/Sev3 requires evidence_ref non-null and resolves). Registry count stays 13 — no new contract added."
     7.5.0:
       date: 2026-07-02
       driver: kf-remediation-2026-07-02
@@ -29,7 +44,7 @@ module:
         - Added Contract C — hc-expert-to-strategist. Covers the Expert→Strategist chain used in moat analysis ("Review our API security and tell me what to fix first"), ML-infra planning, and competitive moat chains. Payload carries first_order_findings, adversarial_depth, design_implications, decision_type_exercised. Three validation checks (decision_type_exercised_present, enum, adversarial_depth_present). Fallback route_to_navigator.
         - Added Contract D — hc-expert-research-to-expert-regular. Covers the 7.9.0 chain "ground this claim with research, then analyze it". Payload carries grounded_evidence_set, composite_grounding_score, degraded flag, disposition enum. Three validation checks (grounded_evidence_set_present, degraded_ceiling_visible, per_claim_grounding_present). Fallback route_to_navigator. Research-variant payloads must carry degraded flag so downstream Expert regular knows the ceiling.
         - Added Contract E — hc-expert-research-to-builder. Covers the 7.9.0 chain "find evidence for X and build a report". Same grounded_evidence_set payload as Contract D plus report_structure_directive. Three validation checks. Fallback route_to_navigator.
-        - Registry validation comment updated — count is 13 entries (post-7.5.0 wave: 10 prior + C/D/E).
+        - "Registry validation comment updated — count is 13 entries (post-7.5.0 wave: 10 prior + C/D/E)."
     7.4.0:
       date: 2026-06-13
       driver: knowledgeforge-core-f8a
@@ -44,7 +59,7 @@ module:
       driver: knowledgeforge-core-f8a
       spec: docs/planning/2026-06-13_spec-4-accretion-vetting-gate.md
       changes:
-        - Added Contract B — hc-runtime-to-accretion-gate registry entry. [project] loop runtime emits accretion candidates with provenance (loop_id, run_id, decision_tag enum, source_mode, signals[]) to Module 21 step_3d_provenance_gate. Three deterministic validation checks (provenance_present Sev1, provenance_decision_tag_enum Sev1, candidate_body_schema_conforms Sev2). Fallback_path: surface_for_human_review (never silent-promote to cross-cutting tier).
+        - "Added Contract B — hc-runtime-to-accretion-gate registry entry. loop runtime emits accretion candidates with provenance (loop_id, run_id, decision_tag enum, source_mode, signals[]) to Module 21 step_3d_provenance_gate. Three deterministic validation checks (provenance_present Sev1, provenance_decision_tag_enum Sev1, candidate_body_schema_conforms Sev2). Fallback_path: surface_for_human_review (never silent-promote to cross-cutting tier)."
         - Registry validation comment updated — count is 9 entries post-SPEC-4 merge. SPEC 1 (hc-orchestrator-to-verifier) will bring count to 10 in wave 2; both bumps land in the same Phase 3 wave window.
     7.2.0:
       date: 2026-05-10
@@ -52,11 +67,11 @@ module:
         - Added Handoff Contract Registry — 8 active mode-to-mode handoffs registered as handoff_contract instances per Module 04 entity (resolves ERA F2 from chain-log-01-tool-calling)
         - Edges — Builder→Critic auto-verify, Expert→Builder, Strategist→Builder, Synthesizer→Builder, Critic→Builder revision, Debugger→Strategist, Critic-audit→Strategist, Strategist→Calibrator
         - Each entry has explicit payload_schema, fallback_path, and ≥1 deterministic validation_check using the canonical assertion forms (Module 04 P2-Δ1)
-        - Source: docs/planning/Typed_Mode_Calling/ chain-logs 01–04 (Track C)
+        - "Source: docs/planning/Typed_Mode_Calling/ chain-logs 01–04 (Track C)"
     7.0.2:
       date: 2026-04-29
       changes:
-        - Dual fingerprinting section completed — added explicit delta dispatch rule, loop_exit_protocol cross-ref, and benefit statement. 7.0.0 had the fingerprint definitions and dispatch rules; missing the delta condition and 6.6.1 alignment note. Source: plans/agent-orchestrator-integration.md ([project]-swd.6)
+        - "Dual fingerprinting section completed — added explicit delta dispatch rule, loop_exit_protocol cross-ref, and benefit statement. 7.0.0 had the fingerprint definitions and dispatch rules; missing the delta condition and 6.6.1 alignment note. Source: plans/agent-orchestrator-integration.md (nightwatch-swd.6)"
     7.0.1:
       date: 2026-04-29
       changes:
@@ -69,7 +84,7 @@ module:
         - Add spec drift checkpoint for 3+ mode chains — re-validates intent between mode 2 and mode 3
     6.6.1: |
       - Added coordination_handoff_schema output contract for Coordinator → Builder transfer (ERA finding F8)
-      - Defines required fields: dependency_graph, pattern_name, critical_path, parallel_clusters, handoff_protocol
+      - "Defines required fields: dependency_graph, pattern_name, critical_path, parallel_clusters, handoff_protocol"
       - Maps to Builder's requirements input structure
       - Closes the last undocumented inter-mode handoff contract
     6.2.0: |
@@ -276,6 +291,10 @@ handoff_contract_registry:
         - {name: design_decisions, type: array, required: true, description: "Each with decision_type tag"}
         - {name: grounding_scores, type: array, required: false, description: "Per Module 15"}
         - {name: accretion_candidate, type: object, required: false, description: "Per Module 21 if applicable"}
+        - {name: anti_patterns, type: array, required: true,  # NEW 7.8.0 (G21-9) — terminal state condition #4
+           description: "At least one anti-pattern documenting what looks like the right approach but fails"}
+        - {name: applicability_boundaries, type: object, required: true,  # NEW 7.8.0 (G21-9) — terminal state condition #3
+           description: "Explicit boundaries: applies_to, does_not_apply_to"}
     fallback_path:
       type: escalate_to_user
       rationale: "Auto-verify is high-stakes; user awareness preferred over silent abort"
@@ -290,6 +309,18 @@ handoff_contract_registry:
         check_type: deterministic
         failure_action: retry_with_repair
         failure_severity: Sev2
+      - check_id: anti_patterns_present  # NEW 7.8.0 (G21-9) — schema-enforces terminal state condition #4
+        assertion: "anti_patterns is non-null AND len(anti_patterns) >= 1"  # field-presence + cardinality
+        check_type: deterministic
+        failure_action: retry_with_repair
+        failure_severity: Sev2
+        note: "Converts terminal state condition #4 (anti-patterns documented) from LLM-judged to schema-enforced"
+      - check_id: applicability_boundaries_present  # NEW 7.8.0 (G21-9) — schema-enforces terminal state condition #3
+        assertion: "applicability_boundaries is non-null"  # field-presence
+        check_type: deterministic
+        failure_action: retry_with_repair
+        failure_severity: Sev2
+        note: "Converts terminal state condition #3 (boundaries explicit) from LLM-judged to schema-enforced"
 
   - id: hc-expert-to-builder
     source_mode: expert
@@ -306,6 +337,20 @@ handoff_contract_registry:
         - {name: adversarial_depth, type: object, required: true}
         - {name: design_implications, type: array, required: true}
         - {name: decision_type_exercised, type: string, required: true, validation: "enum: [reckoning, evaluative_judgment, predictive_judgment, novel_judgment]"}
+        # ROLE CONTEXT (optional — present only when invoked from a Role Card) # NEW 7.35.0
+        - name: role_context  # NEW 7.35.0
+          type: object  # NEW 7.35.0
+          required: false  # NEW 7.35.0
+          description: |  # NEW 7.35.0
+            Present only when the chain is invoked from a Role Card.  # NEW 7.35.0
+            Absent: Builder executes normally with no constraints.  # NEW 7.35.0
+            charter: role's mission statement (one sentence) — advisory; helps Builder align outputs with role mission.  # NEW 7.35.0
+            permissions: role's permissions object from Role Card — narrows Builder's tool access to role's tools_allow list.  # NEW 7.35.0
+            memory_scope: role's memory_scope object from Role Card — narrows Builder's write targets to role's write namespaces.  # NEW 7.35.0
+          fields:  # NEW 7.35.0
+            - {name: charter, type: string, required: false}  # NEW 7.35.0
+            - {name: permissions, type: object, required: false}  # NEW 7.35.0
+            - {name: memory_scope, type: object, required: false}  # NEW 7.35.0
     fallback_path:
       type: route_to_navigator
       rationale: "Missing required field indicates upstream Expert spec failure; Navigator clarifies with user"
@@ -341,6 +386,20 @@ handoff_contract_registry:
         - {name: sequencing, type: array, required: true}
         - {name: reversibility_per_unit, type: array, required: true}
         - {name: trade_off_matrix, type: object, required: true}
+        # ROLE CONTEXT (optional — present only when invoked from a Role Card) # NEW 7.35.0
+        - name: role_context  # NEW 7.35.0
+          type: object  # NEW 7.35.0
+          required: false  # NEW 7.35.0
+          description: |  # NEW 7.35.0
+            Present only when the chain is invoked from a Role Card.  # NEW 7.35.0
+            Absent: Builder executes normally with no constraints.  # NEW 7.35.0
+            charter: role's mission statement (one sentence) — advisory; helps Builder align outputs with role mission.  # NEW 7.35.0
+            permissions: role's permissions object from Role Card — narrows Builder's tool access to role's tools_allow list.  # NEW 7.35.0
+            memory_scope: role's memory_scope object from Role Card — narrows Builder's write targets to role's write namespaces.  # NEW 7.35.0
+          fields:  # NEW 7.35.0
+            - {name: charter, type: string, required: false}  # NEW 7.35.0
+            - {name: permissions, type: object, required: false}  # NEW 7.35.0
+            - {name: memory_scope, type: object, required: false}  # NEW 7.35.0
     # RESPONSE SCHEMA (NEW 7.6.0) — Builder's response back to Strategist.
     # Worked example of the upstream_invalidation signal (Module 04 7.4.0).
     # Scenario: Builder discovers during spec construction that a constraint exists
@@ -414,6 +473,20 @@ handoff_contract_registry:
         - {name: pattern, type: object, required: true}
         - {name: anti_patterns, type: array, required: true, validation: "min_length: 1"}
         - {name: applicability_boundaries, type: object, required: true}
+        # ROLE CONTEXT (optional — present only when invoked from a Role Card) # NEW 7.35.0
+        - name: role_context  # NEW 7.35.0
+          type: object  # NEW 7.35.0
+          required: false  # NEW 7.35.0
+          description: |  # NEW 7.35.0
+            Present only when the chain is invoked from a Role Card.  # NEW 7.35.0
+            Absent: Builder executes normally with no constraints.  # NEW 7.35.0
+            charter: role's mission statement (one sentence) — advisory; helps Builder align outputs with role mission.  # NEW 7.35.0
+            permissions: role's permissions object from Role Card — narrows Builder's tool access to role's tools_allow list.  # NEW 7.35.0
+            memory_scope: role's memory_scope object from Role Card — narrows Builder's write targets to role's write namespaces.  # NEW 7.35.0
+          fields:  # NEW 7.35.0
+            - {name: charter, type: string, required: false}  # NEW 7.35.0
+            - {name: permissions, type: object, required: false}  # NEW 7.35.0
+            - {name: memory_scope, type: object, required: false}  # NEW 7.35.0
     fallback_path:
       type: retry_with_repair
       rationale: "Synthesizer requires anti-patterns; missing means analysis incomplete"
@@ -616,11 +689,11 @@ handoff_contract_registry:
         failure_severity: Sev2
 
   - id: hc-runtime-to-accretion-gate
-    # Added 7.3.0 (SPEC 4 D3). Contract B — [project] loop runtime emits
+    # Added 7.3.0 (SPEC 4 D3). Contract B — loop runtime emits
     # accretion candidates with provenance metadata to Module 21 step_3d
     # provenance gate. The 9th registry entry; SPEC 1 added the 10th
     # (hc-orchestrator-to-verifier) in wave 2.
-    source_mode: [project]_runtime
+    source_mode: nightwatch_runtime
     source_variant: null
     target_mode: accretion_gate          # Module 21 step_3d
     target_variant: null
@@ -683,6 +756,20 @@ handoff_contract_registry:
         - {name: design_implications, type: array, required: true}
         - {name: decision_type_exercised, type: string, required: true,
            validation: "enum: [reckoning, evaluative_judgment, predictive_judgment, novel_judgment]"}
+        # ROLE CONTEXT (optional — present only when invoked from a Role Card) # NEW 7.35.0
+        - name: role_context  # NEW 7.35.0
+          type: object  # NEW 7.35.0
+          required: false  # NEW 7.35.0
+          description: |  # NEW 7.35.0
+            Present only when the chain is invoked from a Role Card.  # NEW 7.35.0
+            Absent: Strategist executes normally with no constraints.  # NEW 7.35.0
+            charter: role's mission statement (one sentence) — advisory; helps Strategist align outputs with role mission.  # NEW 7.35.0
+            permissions: role's permissions object from Role Card — narrows Strategist's tool access to role's tools_allow list.  # NEW 7.35.0
+            memory_scope: role's memory_scope object from Role Card — narrows Strategist's write targets to role's write namespaces.  # NEW 7.35.0
+          fields:  # NEW 7.35.0
+            - {name: charter, type: string, required: false}  # NEW 7.35.0
+            - {name: permissions, type: object, required: false}  # NEW 7.35.0
+            - {name: memory_scope, type: object, required: false}  # NEW 7.35.0
     fallback_path:
       type: route_to_navigator
       rationale: "Missing required field indicates upstream Expert spec failure; Navigator clarifies with user"
@@ -865,7 +952,76 @@ handoff_contract_registry:
         failure_action: escalate_to_user
         failure_severity: Sev1
 
-# Validation: registry must have exactly 14 entries (post-7.7.0: 13 prior + F hc-worker-to-grader added 7.7.0); ids unique; every entry validates against Module 04 handoff_contract entity schema. Contract A (hc-orchestrator-to-verifier) added 7.4.0, Contract B (hc-runtime-to-accretion-gate) added 7.3.0, Contracts C/D/E (hc-expert-to-strategist, hc-expert-research-to-expert-regular, hc-expert-research-to-builder) added 7.5.0.
+  - id: hc-coordinator-to-builder  # NEW 7.35.0 — promoted from coordination_handoff_schema prose (6.6.1) to formal registry entry
+    # Added 7.7.0 (knowledgeforge-core-cby.7). Formalizes the Coordinator→Builder handoff
+    # that was previously described only as coordination_handoff_schema prose (6.6.1).
+    # The coordination_handoff_schema section (below) remains as the canonical field
+    # reference for the dependency_graph, pattern_name, critical_path, parallel_clusters,
+    # and handoff_protocol required fields. This registry entry adds: trigger, fallback_path,
+    # validation_checks, and the role_context optional extension (NEW 7.35.0).
+    source_mode: coordinator
+    source_variant: null
+    target_mode: builder
+    target_variant: null
+    trigger:
+      type: chain_pattern
+      condition: "Coordinator derives coordination pattern and hands off to Builder for agent/workflow construction"
+      chain_pattern_reference: "coordinator-to-builder"
+    payload_schema:
+      fields:
+        - {name: dependency_graph, type: object, required: true,
+           description: "Per coordination_handoff_schema: nodes, edges (hard+soft), cycles_detected=false"}
+        - {name: pattern_name, type: string, required: true,
+           validation: "enum: [pipeline, parallel_cluster, hub_and_spoke, consensus, hierarchical, hybrid]"}
+        - {name: critical_path, type: array, required: true}
+        - {name: parallel_clusters, type: array, required: true}
+        - {name: handoff_protocol, type: array, required: true}
+        - {name: problem_to_solve, type: string, required: true}
+        # ROLE CONTEXT (optional — present only when invoked from a Role Card) # NEW 7.35.0
+        - name: role_context  # NEW 7.35.0
+          type: object  # NEW 7.35.0
+          required: false  # NEW 7.35.0
+          description: |  # NEW 7.35.0
+            Present only when the chain is invoked from a Role Card.  # NEW 7.35.0
+            Absent: Builder executes normally with no constraints.  # NEW 7.35.0
+            charter: role's mission statement (one sentence) — advisory; helps Builder align outputs with role mission.  # NEW 7.35.0
+            permissions: role's permissions object from Role Card — narrows Builder's tool access to role's tools_allow list.  # NEW 7.35.0
+            memory_scope: role's memory_scope object from Role Card — narrows Builder's write targets to role's write namespaces.  # NEW 7.35.0
+          fields:  # NEW 7.35.0
+            - {name: charter, type: string, required: false}  # NEW 7.35.0
+            - {name: permissions, type: object, required: false}  # NEW 7.35.0
+            - {name: memory_scope, type: object, required: false}  # NEW 7.35.0
+    fallback_path:
+      type: retry_with_repair
+      rationale: "Incomplete coordination analysis (missing graph fields) is correctable in single retry; Builder must not proceed without all required fields"
+    validation_checks:
+      - check_id: dependency_graph_present
+        assertion: "dependency_graph is non-null AND dependency_graph.cycles_detected == false"  # field-presence + cross-field
+        check_type: deterministic
+        failure_action: retry_with_repair
+        failure_severity: Sev1
+      - check_id: pattern_name_enum
+        assertion: "pattern_name matches enum: [pipeline, parallel_cluster, hub_and_spoke, consensus, hierarchical, hybrid]"  # enum-membership
+        check_type: deterministic
+        failure_action: retry_with_repair
+        failure_severity: Sev2
+      - check_id: critical_path_present
+        assertion: "critical_path is non-null AND len(critical_path) >= 1"  # field-presence + cardinality
+        check_type: deterministic
+        failure_action: retry_with_repair
+        failure_severity: Sev2
+    builder_output_contract:  # NEW 7.8.0 (G21-9) — declares required fields in Builder's output after this handoff
+      description: |
+        After receiving the Coordinator payload, Builder MUST produce an output that includes
+        the following fields. These are validated by hc-builder-to-adversarial-critic
+        before the adversarial pass begins.
+      required_fields:
+        - {name: anti_patterns, type: array, min_length: 1,
+           note: "Terminal state condition #4 — schema-enforced via hc-builder-to-adversarial-critic validation"}
+        - {name: applicability_boundaries, type: object,
+           note: "Terminal state condition #3 — schema-enforced via hc-builder-to-adversarial-critic validation"}
+
+# Validation: registry must have exactly 15 entries (14 through 7.7.0 incl. F hc-worker-to-grader, plus hc-coordinator-to-builder promoted to a formal registry entry in 7.35.0); ids unique; every entry validates against Module 04 handoff_contract entity schema. Contract A (hc-orchestrator-to-verifier) added 7.4.0, Contract B (hc-runtime-to-accretion-gate) added 7.3.0, Contracts C/D/E (hc-expert-to-strategist, hc-expert-research-to-expert-regular, hc-expert-research-to-builder) added 7.5.0, hc-coordinator-to-builder added 7.7.0 (NEW 7.35.0).
 ```
 
 ---

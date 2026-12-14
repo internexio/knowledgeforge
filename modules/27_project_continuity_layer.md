@@ -10,7 +10,7 @@ module:
   topics: [event-ledger, append-only, decision-provenance, state-projection, write-gate, boot-handshake, deadcheck, compaction-ritual, multi-agent-continuity]
   contexts: [multi-session-research, optimization-projects, research-loop, cross-agent-state, project-continuity]
   difficulty: advanced
-  related: [19_Memory_Architecture, 21_Knowledge_Accretion, 22_Semantic_Wiki_Search, 25_Entity_Relationship_Analysis, 26_Research_Loop_Protocol]
+  related: [19_Memory_Architecture, 21_Knowledge_Accretion, 22_Semantic_Wiki_Search, 25_Entity_Relationship_Analysis, 31_Research_Loop_Protocol]
   added_in: "7.1"
   changelog:
     1.0.1:
@@ -23,9 +23,9 @@ module:
         - Sev 3c: Added VARIANT ID uniqueness requirement and undefined-rebuild-behavior warning to CC Doc VARIANT comment
     1.0.0:
       date: 2026-09-08
-      driver: kaggriculture-pilot-2026-09-08
+      driver: pilot-2026-09-08
       changes:
-        - Initial module — validated in kaggriculture multi-session agricultural economics simulation pilot
+        - Initial module — validated in pilot project multi-session agricultural economics simulation pilot
         - Six event types (FACT, DECISION, DEADIDEA, DIRECTIVE, CHAMPION, VARIANT) with full schema
         - kf-project CLI primitives (append, rebuild, deadcheck, verify) — stdlib only, ~200 lines
         - Boot handshake protocol (SessionStart hook + .kf_boot_pending marker + echo confirmation)
@@ -500,7 +500,7 @@ kf_project_cli:
            - exit 0
       mandatory: |
         Callers MUST check exit code. exit 1 = proposal blocked.
-        This is not advisory — the M26 loop protocol treats exit 1 as a hard stop.
+        This is not advisory — the M31 loop protocol treats exit 1 as a hard stop.
 
     verify:
       syntax: kf-project verify
@@ -680,7 +680,7 @@ deadcheck_protocol:
       - evidence: <DEADIDEA.killing_evidence>
     exit_code: 1
     caller_action: |
-      M26 loop blocks iteration.
+      M31 loop blocks iteration.
       Push findings artifact with deadcheck_hit=true and deadcheck_detail.
       Do not append VARIANT or DECISION.
 
@@ -690,10 +690,10 @@ deadcheck_protocol:
     caller_action: Proceed to VARIANT event append and implementation
 
   mandatory_usage:
-    when: Before every new VARIANT in the M26 loop
+    when: Before every new VARIANT in the M31 loop
     how: kf-project deadcheck "<proposed approach>"
     not_advisory: |
-      exit 1 from deadcheck is a hard stop. The loop protocol (M26) does not provide
+      exit 1 from deadcheck is a hard stop. The loop protocol (M31) does not provide
       an override path for the executor — only the strategist can issue a modified directive
       that produces a different (clear-passing) hypothesis.
     strategist_override_path: |
@@ -795,7 +795,7 @@ compaction_ritual:
       or blocks the session at the context wall — a documented deadlock pattern.
       All operations in PreCompact must be wrapped in try/except; on any error,
       log to stderr and exit 0.
-    verified: kaggriculture pilot — any hook failure at the context wall causes session deadlock
+    verified: agricultural economics pilot — any hook failure at the context wall causes session deadlock
 
   hook_actions:
     1. Back up raw transcript turns to SQLite transcript_backup table:
@@ -988,8 +988,8 @@ Phase 2: deadcheck delegates near-duplicate matching to M22 embedding search ove
 ### Module 25 (Entity Relationship Analysis)
 Phase 2: ERA runs on VARIANT files[] paths at each iteration. Entities in variants (crop type, dosage schedule, soil model variant name) become metadata filter keys for M22 DEADIDEA retrieval. Prevents false clears where the dead idea applies to the same entities but the keyword overlap is low.
 
-### Module 26 (Research Loop Protocol)
-M26 is the consumer of M27's substrate. Every loop operation (pre-iteration deadcheck, DIRECTIVE claiming, VARIANT gating, DECISION recording, CHAMPION promotion, rebuild, boot handshake) goes through M27 primitives. M27 defines the what (event schema, CLI, hooks); M26 defines the when and why (loop structure, gate criteria, handoff format).
+### Module 31 (Research Loop Protocol)
+M31 is the consumer of M27's substrate. Every loop operation (pre-iteration deadcheck, DIRECTIVE claiming, VARIANT gating, DECISION recording, CHAMPION promotion, rebuild, boot handshake) goes through M27 primitives. M27 defines the what (event schema, CLI, hooks); M31 defines the when and why (loop structure, gate criteria, handoff format).
 
 ---
 
@@ -1013,7 +1013,7 @@ M26 is the consumer of M27's substrate. Every loop operation (pre-iteration dead
 - `21_Knowledge_Accretion.md` — falsified DECISIONs as anti-knowledge; champion DECISIONs as validated patterns
 - `22_Semantic_Wiki_Search.md` — Phase 2 semantic deadcheck against DEADIDEA corpus
 - `25_Entity_Relationship_Analysis.md` — Phase 2 entity-scoped metadata filter from VARIANT files
-- `26_Research_Loop_Protocol.md` — the consumer protocol; M27 is its substrate
+- `31_Research_Loop_Protocol.md` — the consumer protocol; M27 is its substrate
 
 ---
 

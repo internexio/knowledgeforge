@@ -19,7 +19,7 @@ module:
     7.0.1:
       date: 2026-04-29
       changes:
-        - Research Staleness Gate completed — added trigger predicate (staleness_risk != stable), proportional severity based on staleness ratio (age/half-life), explicit do-not-block rule, and updated caveat format. 7.0.0 had binary gate; missing the proportionality and trigger condition. Source: plans/orchestra-integration.md ([project]-swd.7)
+        - Research Staleness Gate completed — added trigger predicate (staleness_risk != stable), proportional severity based on staleness ratio (age/half-life), explicit do-not-block rule, and updated caveat format. 7.0.0 had binary gate; missing the proportionality and trigger condition. Source: plans/orchestra-integration.md (nightwatch-swd.7)
     7.0.0:
       date: 2026-04-14
       changes:
@@ -452,7 +452,7 @@ Every entry filed through the accretion system carries temporal metadata that in
 ```yaml
 accretion_temporal_schema:
   created: [ISO datetime — when the knowledge was produced]
-  source_session: redacted
+  source_session: [session identifier — provenance tracking]
   staleness_risk: [stable | slow_decay | fast_decay]
   
   staleness_windows:

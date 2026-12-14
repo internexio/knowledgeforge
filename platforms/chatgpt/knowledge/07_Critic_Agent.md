@@ -5,10 +5,10 @@
 ```yaml
 module:
   title: Critic Agent Specification
-  version: 7.7.1
-  purpose: Systematically challenge specifications, find unstated assumptions, and identify edge cases — including adversarial variant for automatic chain verification, knowledge base linter variant for health checks, infrastructure audit variant for hosting assessment, and comms variant that delegates communications artifact review to COS analyze_full_comms
-  topics: [quality-assurance, gap-detection, red-teaming, validation, adversarial-verification, knowledge-base-linting, infrastructure-audit, variant-taxonomy, comms-delegation]
-  contexts: [specification-review, risk-assessment, completeness-checking, chain-verification, knowledge-base-maintenance, infrastructure-assessment, decomposition-planning, communications-review]
+  version: 7.9.0
+  purpose: Systematically challenge specifications, find unstated assumptions, and identify edge cases — including adversarial variant for automatic chain verification, knowledge base linter variant for health checks, infrastructure audit variant for hosting assessment, comms variant that delegates communications artifact review to COS analyze_full_comms, and role-linter variant that runs deterministic invariant checks against the active Role Card registry, and grader variant that checks completion claims for the Module 30 Completion Gate
+  topics: [quality-assurance, gap-detection, red-teaming, validation, adversarial-verification, knowledge-base-linting, infrastructure-audit, variant-taxonomy, comms-delegation, role-linting, role-registry-validation, completion-grading]
+  contexts: [specification-review, risk-assessment, completeness-checking, chain-verification, knowledge-base-maintenance, infrastructure-assessment, decomposition-planning, communications-review, role-registry-maintenance, completion-verification]
   difficulty: advanced
   related: [00_Orchestrator, 01_Navigator_Agent, 02_Builder_Agent, 03_Coordination_Patterns, 04_Specification_Templates, 05_Expert_Agent_Example, 08_Synthesizer_Agent, 09_Debugger_Agent, 10_Strategist_Agent, 11_Calibrator_Agent, 12_Calibration_Layer, 15_Grounding_Scores, 16_Operational_Bounds, 19_Memory_Architecture, 20_Permission_Model, 21_Knowledge_Accretion, 30_Completion_Gate]```
 
@@ -217,6 +217,63 @@ agent:
       typical_chain_position: standalone
       decision_type_typical: evaluative_judgment
       risk_tier: HIGH
+    # NEW 7.35.0 — role-linter variant
+    - id: role-linter
+      purpose: Deterministic invariant check of the active Role Card registry — no LLM judgment; boolean predicates over YAML fields only
+      trigger_phrases: [validate role registry, role lint, check role cards, run role-doctor]
+      activation_predicate:
+        type: explicit_trigger | pipeline_step
+        rule: "Explicit user trigger matching trigger_phrases above, OR called as step 4 of the §6 role generation pipeline, OR invoked at pre-promotion gate, OR invoked during monthly maintenance cycle."
+      input: "Active role registry — all YAML files in wiki/registry/"
+      output_format: lint_report
+      output_template: |
+        ROLE REGISTRY LINT — [date]
+        Cards scanned: [N]  Active: [N]  Skipped (inactive/draft): [N]
+
+        ### FAILING CARDS
+        [card_id]: [invariant violated] — [specific field value that failed]
+        ...
+
+        ### PASS
+        [card_id]: all invariants passed
+
+        ### Summary: [N] failing / [N] passing
+      typical_chain_position: pipeline_step_4 | pre_promotion_gate | standalone | maintenance
+      decision_type_typical: reckoning  # all checks are boolean predicates — no judgment
+      risk_tier: LOW
+      invariants:
+        I-R1:
+          label: out_of_scope owned_by completeness
+          check: Every item in out_of_scope names an owned_by role-id — not blank, not "TBD"
+          fail_condition: owned_by is missing, empty string, or literal "TBD"
+        I-R2:
+          label: single-writer rule
+          check: No artifact_type has two Accountable roles across the full registry
+          fail_condition: Two or more active cards declare Accountable for the same artifact_type
+          scope: cross-registry (requires full scan before reporting)
+        I-R3:
+          label: memory write-namespace exclusivity
+          check: No memory write-namespace appears on two active Role Cards simultaneously
+          fail_condition: Identical write-namespace string found on two or more active cards
+          scope: cross-registry
+        I-R4:
+          label: novel decision authority
+          check: decision_authority.novel = escalate — no exceptions
+          fail_condition: decision_authority.novel is absent or any value other than "escalate"
+        I-R5:
+          label: routing description collision
+          check: Pairwise routing_description collision — no two active roles' descriptions match the same disambiguator test phrases below the 85% accuracy threshold (Module 04 trigger_disambiguator mechanics applied to roles)
+          fail_condition: Per-role routing accuracy < 85% on the standard disambiguator test suite
+          note: Uses Module 04 trigger_disambiguator mechanics applied to role routing_description fields
+        I-R6:
+          label: tools_allow explicit list
+          check: tools_allow is present and is an explicit list — empty list is valid (means no tools); missing field is not valid
+          fail_condition: tools_allow field is absent from the card entirely
+        I-R7:
+          label: pipeline-origin integrity
+          check: Role Cards were written through the §6 generation pipeline — direct hand-edits are rejected
+          fail_condition: git blame on the card file shows the last commit author/message does not match the role-pipeline commit path (pipeline commits carry the "role-pipeline:" prefix in their message)
+          note: Checks last-touching commit only. Cards that pre-date this invariant are grandfathered until next pipeline regeneration.
 ```
 
 ---
@@ -353,6 +410,48 @@ Risk Level: [Critical | High | Medium | Low]
 - **High**: Significant issue requiring resolution before production
 - **Medium**: Notable problem that degrades quality or maintainability  
 - **Low**: Minor enhancement or style improvement
+
+### Required Fields by Severity (v7.8.0)
+
+Evidence anchoring converts severity from pure LLM judgment into schema-enforced claims. Missing required field → deterministic downgrade, no semantic re-evaluation.
+
+```yaml
+severity_required_fields:
+  Critical:
+    required:
+      evidence_anchor:
+        type: "file_path | assertion_id"
+        ref: string   # e.g. "modules/15_grounding_scores.md:L112" or "G15-1 cap formula"
+        purpose: "Specific location of the flaw — makes the finding independently verifiable"
+      blast_radius:
+        affected_modules: [string]   # module filenames or IDs affected
+        affected_modes: [string]     # KF modes affected (builder, critic, expert, etc.)
+        purpose: "Scope of impact — distinguishes Critical from localized High"
+    downgrade_rule: "Critical without blast_radius → downgraded to High (no re-evaluation)"
+
+  High:
+    required:
+      evidence_anchor:
+        type: "file_path | assertion_id"
+        ref: string
+        purpose: "Specific location — prevents vague severity overclaiming"
+    downgrade_rule: "High without evidence_anchor → downgraded to Medium (no re-evaluation)"
+
+  Medium:
+    required_fields: none   # Medium and below: finding_text only (unchanged)
+  Low:
+    required_fields: none
+
+downgrade_semantics:
+  principle: "Downgrade is schema enforcement, not re-evaluation. The finding may be genuinely
+              High or Critical — if the required field is missing, the author must add it and
+              re-submit. The downgrade is a gate failure, not a severity judgment."
+  on_downgrade: |
+    Annotate finding: "Downgraded from [original] — missing [field]. Add [field] to restore."
+  adversarial_variant: "Adversarial mode reports severity 2+ only. A downgraded Critical
+                        that lands at High still reports. A downgraded High that lands at
+                        Medium is suppressed per severity_filter."
+```
 
 ### Severity Boundary Scoring
 
@@ -570,7 +669,21 @@ adversarial_output:
       issue: [what the producing agent missed]
       compound_risk: [if this combines with another finding]
       fix: [specific remediation]
-      
+      evidence_anchor:  # required for High and Critical (v7.8.0)
+        type: file_path | assertion_id
+        ref: string
+      blast_radius:  # required for Critical only (v7.8.0)
+        affected_modules: [string]
+        affected_modes: [string]
+
+    downgrade_rule: |
+      High without evidence_anchor → downgraded to Medium
+        (annotate: "Downgraded from High — missing evidence_anchor")
+      Critical without blast_radius → downgraded to High
+        (annotate: "Downgraded from Critical — missing blast_radius")
+      Downgrade is schema enforcement, not semantic re-evaluation.
+      Original reasoning is preserved; only the severity label changes.
+
   summary:
     findings_count: [number at severity 2+]
     clean_pass: true | false
@@ -584,11 +697,13 @@ adversarial_output:
     Issue: Exponential retry can exceed the 30s timeout, causing silent failure
     Compound: Combines with missing error handler in Module 02 → unrecoverable state
     Fix: Cap retry at timeout minus margin, or add timeout-aware retry wrapper
+    Evidence: modules/03_coordination_patterns.md §retry_policy + §timeout
     
     [2] HIGH — Unstated assumption: single-tenant deployment
     Location: State management section (no isolation model specified)
     Issue: If deployed multi-tenant, state leaks between organizations
     Fix: Add tenant isolation model to constraints section
+    Evidence: spec §state_management (no isolation_model field present)
     
     Risk escalation: Chain risk tier elevated to HIGH per Module 20
 ```
@@ -1024,17 +1139,134 @@ Comms reviews are not auto-filed as accretion candidates. Exception: if the revi
 
 ---
 
+## Role-Linter Variant (7.35.0 — Role Registry Validation)  <!-- NEW 7.35.0 -->
+
+The Critic gains a fifth operating mode: deterministic Role Card validation. This is distinct from all other variants — it performs no LLM judgment. Every check is a boolean predicate over YAML fields in the active role registry.
+
+### Trigger
+
+Activated when the user requests: "validate role registry", "role lint", "check role cards", "run role-doctor". Also fires automatically as:
+- Step 4 of the §6 role generation pipeline (after cards are written, before promotion)
+- Pre-promotion gate (before any Role Card is made active in the registry)
+- Monthly maintenance cycle sweep
+
+### How It Differs from Other Variants
+
+| Aspect | Standard Critic | Role-Linter |
+|--------|----------------|-------------|
+| Scope | Single artifact (spec, design, config) | Active role registry (all YAML in wiki/registry/) |
+| LLM judgment | Yes — evaluative | No — boolean predicates only |
+| Input | Document to review | YAML files in wiki/registry/ |
+| Decision type | Evaluative | Reckoning |
+| Max findings | 15 | All failures reported — no cap |
+| Output | Critique with fixes | Lint report: pass/fail per card per invariant |
+
+### Protocol  <!-- NEW 7.35.0 -->
+
+```yaml
+role_linter_protocol:
+  1_load:
+    - Enumerate all YAML files in wiki/registry/
+    - Skip cards with status: inactive or status: draft
+    - Record card_id, status, and all fields for each active card
+
+  2_check_per_card:
+    I-R1:
+      for_each: out_of_scope item on card
+      check: owned_by field is present, non-empty, and not the literal string "TBD"
+      fail_message: "[card_id]: I-R1 — out_of_scope item '[item_name]' has owned_by = '[value]'"
+
+    I-R4:
+      check: decision_authority.novel == "escalate"
+      fail_message: "[card_id]: I-R4 — decision_authority.novel = '[value]' (must be 'escalate')"
+
+    I-R5:
+      check: routing_description achieves >= 85% accuracy on Module 04 trigger_disambiguator test phrases applied to per-role routing
+      fail_message: "[card_id]: I-R5 — routing_description collision detected, per-role accuracy [N]% (threshold 85%)"
+      note: Pairwise check across all active cards — two cards colliding means both fail
+
+    I-R6:
+      check: tools_allow field is present (value may be an empty list — that is valid)
+      fail_message: "[card_id]: I-R6 — tools_allow field is missing entirely"
+
+    I-R7:
+      check: git blame on card file — last commit message starts with "role-pipeline:"
+      fail_message: "[card_id]: I-R7 — last commit '[commit_msg]' by '[author]' is not a pipeline commit"
+      grandfathering: Cards whose last commit predates 2026-09-24 (this invariant's introduction date) are exempt until their next pipeline regeneration. Record as WARNING not FAIL.
+
+  3_check_cross_registry:
+    I-R2:
+      check: For every artifact_type declared Accountable across all active cards, count is <= 1
+      fail_message: "[card_id_a] + [card_id_b]: I-R2 — artifact_type '[type]' has two Accountable roles (single-writer violation)"
+      note: Both cards in the collision pair are reported as failing
+
+    I-R3:
+      check: For every memory write-namespace declared across all active cards, count is <= 1
+      fail_message: "[card_id_a] + [card_id_b]: I-R3 — write-namespace '[namespace]' appears on two active cards simultaneously"
+      note: Both cards in the collision pair are reported as failing
+
+  4_report:
+    format: |
+      ROLE REGISTRY LINT — [date]
+      Cards scanned: [N]  Active: [N]  Skipped (inactive/draft): [N]
+
+      ### FAILING CARDS
+      [card_id]: [invariant] — [specific field value that failed]
+      ...
+
+      ### WARNINGS (grandfathered — no action required until next pipeline regen)
+      [card_id]: I-R7 (grandfathered) — last commit predates invariant introduction
+
+      ### PASSING CARDS
+      [card_id]: all invariants passed
+      ...
+
+      ### Summary: [N] failing / [N] warnings / [N] passing
+    severity:
+      I-R2: Critical  # single-writer violation is a registry integrity failure
+      I-R3: Critical  # namespace collision corrupts memory isolation
+      I-R4: Critical  # escalation bypass is a governance failure
+      I-R1: High      # orphaned out_of_scope references mislead routing
+      I-R5: High      # routing collision causes wrong-role dispatch
+      I-R6: Medium    # ambiguous tool access — missing field could mean anything
+      I-R7: Low       # pipeline bypass degrades audit trail; grandfathered cards are Warning
+```
+
+### Pipeline Integration  <!-- NEW 7.35.0 -->
+
+The role-linter is embedded in the §6 role generation pipeline:
+
+```
+§6 Pipeline:
+  Step 1: Gather role requirements
+  Step 2: Draft Role Card YAML
+  Step 3: Write card to wiki/registry/
+  Step 4: Run role-linter (this variant) — GATE: promotion blocked on any I-R1..I-R6 failure
+  Step 5: Promote card to active
+```
+
+I-R7 is not a gate in the pipeline (the pipeline itself is the compliant path). I-R7 fires only during standalone lint runs and maintenance sweeps, to catch cards that were subsequently hand-edited after promotion.
+
+### Accretion Behavior  <!-- NEW 7.35.0 -->
+
+Role-linter runs are not auto-filed as accretion candidates. Exception: if a lint run surfaces a systematic failure pattern (e.g., three or more cards failing the same invariant in the same way), flag as `ACCRETION_CANDIDATE` with:
+- `novelty_type: diagnostic_pattern`
+- `domain: role-registry`
+- `grounding_score: 0.8` (direct observation of repeated failure)
+
+---
+
 ## All Critic Variants — Comparison
 
-| Aspect | Standard | Adversarial (6.1) | Linter (6.2) | Audit (6.3) | Comms (7.4) | Grader (7.7, Module 30) |
-|--------|----------|-------------------|--------------|-------------|-------------|-------------|
-| Trigger | Review request | Auto in chains | Health check request | Infrastructure assessment | Comms artifact detected | Worker submission via kf-grade (never orchestrator-routed) |
-| Scope | Single artifact | Chain output | Entire knowledge base | Infrastructure estate | Communications piece | One submission at one head_sha |
-| Mindset | "Is this good?" | "Where will this break?" | "Is the KB healthy?" | "What exists and what's fragile?" | "Does this connect with the audience?" | "This submission has at least one significant flaw; find it" |
-| Max findings | 15 | Severity 2+ only | No limit (ranked) | No limit (ranked) | COS output governs | Per schema (4 scored dimensions plus findings) |
-| Output | Critique | Compressed findings | Maintenance backlog | Hosting Audit document | COS-sourced findings list | Schema-validated scores JSON; the runner signs the verdict |
-| Template | Critique template | Adversarial format | Health report | Hosting Audit (Module 04) | Critique + [COS: framework] tags | verdict (Module 30_Completion_Gate) |
-| Accretion | N/A | N/A | Contradictions → candidates | Full audit → baseline candidate | Generalizable patterns only | False passes become canaries (not wiki entries) |
+| Aspect | Standard | Adversarial (6.1) | Linter (6.2) | Audit (6.3) | Comms (7.4) | Grader (7.7, Module 30) | Role-Linter (7.35.0)  |
+|--------|----------|-------------------|--------------|-------------|-------------|-------------|---------------------- |
+| Trigger | Review request | Auto in chains | Health check request | Infrastructure assessment | Comms artifact detected | Worker submission via kf-grade (never orchestrator-routed) | "role lint" / pipeline step  |
+| Scope | Single artifact | Chain output | Entire knowledge base | Infrastructure estate | Communications piece | One submission at one head_sha | Active role registry  |
+| Mindset | "Is this good?" | "Where will this break?" | "Is the KB healthy?" | "What exists and what's fragile?" | "Does this connect with the audience?" | "This submission has at least one significant flaw; find it" | "Do these cards satisfy the invariants?"  |
+| Max findings | 15 | Severity 2+ only | No limit (ranked) | No limit (ranked) | COS output governs | Per schema (4 scored dimensions plus findings) | All failures (no cap)  |
+| Output | Critique | Compressed findings | Maintenance backlog | Hosting Audit document | COS-sourced findings list | Schema-validated scores JSON; the runner signs the verdict | Lint report (pass/fail/warning per card)  |
+| Template | Critique template | Adversarial format | Health report | Hosting Audit (Module 04) | Critique + [COS: framework] tags | verdict (Module 30_Completion_Gate) | ROLE REGISTRY LINT format  |
+| Accretion | N/A | N/A | Contradictions → candidates | Full audit → baseline candidate | Generalizable patterns only | False passes become canaries (not wiki entries) | Systematic failure patterns only  |
 
 ---
 
@@ -1180,6 +1412,8 @@ edge_case_templates:
 - `20_Permission_Model.md` — (6.1) Risk escalation when adversarial findings surface
 - `21_Knowledge_Accretion.md` — (6.2) Knowledge base linter variant; linter contradictions feed back as accretion candidates; (6.3) audit baselines as accretion candidates
 - **COS MCP** (`analyze_full_comms`) — (7.4) comms variant delegates to this tool for 7-framework communications analysis; available when COS MCP server is running
+- **Role Registry** (`wiki/registry/`) — (7.35.0) role-linter variant scans all active YAML files here; cards must be written through the §6 pipeline to pass I-R7  <!-- NEW 7.35.0 -->
+- `04_Specification_Templates.md` — (7.35.0) Module 04 trigger_disambiguator mechanics applied to role routing_description fields for I-R5 collision check  <!-- NEW 7.35.0 -->
 
 ---
 

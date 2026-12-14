@@ -5,7 +5,7 @@
 ```yaml
 module:
   title: Knowledge Accretion
-  version: 7.5.0
+  version: 7.9.1
   purpose: Cross-cutting detection-and-routing behavior that recognizes when mode outputs contain knowledge worth persisting and either auto-files it (Claude Code) or surfaces it as a compilation candidate (Claude Projects)
   topics: [knowledge-persistence, compile-query-enhance, wiki-generation, accretion-signals, knowledge-base-maintenance]
   contexts: [all-mode-execution, knowledge-management, session-outputs, persistent-storage]
@@ -64,6 +64,8 @@ All three must hold simultaneously. If any signal is absent → `native: false` 
 | Builder | Specification that establishes a reusable template | New spec pattern worth adding to template library |
 | Calibrator | Configuration pattern for a novel stack combination | Config template reusable for similar projects |
 | Roadmap phase complete | Learnings surfaced during `/kf-roadmap complete-phase <n>` | Pattern, decision, or anti-pattern identified when closing a phase |
+| M29 `role_retired` ledger event | Automatic — ledger event fires directly (7.7.0) <!-- NEW 7.35.0 --> | Retired Role Card + KPIs + rationale filed to `wiki/operations/role-ledger/` |
+| M29 `role_creation_rejected` ledger event | Automatic — ledger event fires directly (7.7.0) <!-- NEW 7.35.0 --> | Rejection record (gate failure + intent + rationale) filed to `wiki/operations/` |
 
 ### Roadmap Phase Completion Trigger (7.0.5)
 
@@ -94,6 +96,78 @@ When a new wiki entry is filed via phase-completion accretion, check `wiki/roadm
 - The roadmap file itself (`wiki/roadmap.md`) — planning artifacts are not knowledge artifacts
 - Phase status updates (in_progress → completed) — operational state, not reusable knowledge
 - The vision file (`wiki/vision.md`) — strategic orientation document, not a wiki entry
+
+### Role Lifecycle Event Accretion Triggers (7.7.0) <!-- NEW 7.35.0 -->
+
+Two M29 (Role Agent Layer) ledger events produce automatic accretion candidates. These fire **in addition to** (not instead of) the standard three-condition evaluative+ output check. They are ledger-event-driven, not output-driven — the event itself is the signal.
+
+```yaml
+# NEW 7.35.0
+role_retired_trigger:
+  ledger_event: role_retired          # emitted by M29 when a Role Agent is decommissioned
+  automatic_accretion: true
+  novelty_type: organizational_learning
+  staleness_risk: slow_decay          # role ledger entries evolve with the org, not weekly
+  importance: 4                       # retirement decisions carry operational weight
+
+  content_to_accrete:
+    - The retired Role Card (full specification as it existed at retirement)
+    - The KPIs that drove the retirement decision (sourced from the ledger event payload)
+    - The retirement rationale (from the ledger event payload's `rationale` field)
+
+  filing:
+    archive_path: "wiki/operations/role-ledger/{YYYY-MM-DD}_{role-slug}-retired.md"
+    cross_reference: "wiki/ knowledge base — add an entry summarizing the retirement
+                      pattern if the rationale reveals a transferable learning
+                      (e.g., 'roles handling ad-hoc research overlap with Expert mode
+                      — retire in favor of direct mode dispatch')"
+    source_fingerprint: "{role_id}@{ledger_head_hash}"
+
+  rationale: |
+    Retired roles are organizational memory. Without accretion, the same role shape gets
+    proposed and rejected again because nobody recorded why the previous incarnation was
+    retired. The retirement rationale is the signal — it prevents the system from cycling
+    through the same operational mistakes across sessions.
+```
+
+```yaml
+# NEW 7.35.0
+role_creation_rejected_trigger:
+  ledger_event: role_creation_rejected  # emitted by M29 when a proposed Role Agent fails the justification gate
+  automatic_accretion: true
+  novelty_type: organizational_learning
+  staleness_risk: stable               # "what NOT to create" records don't decay — they prevent recurrence
+  importance: 4                        # rejection records shape future creation proposals
+
+  content_to_accrete:
+    - Which justification gate failed — the M29 §6 step 2 dual requirement:
+        distinct_workflow: whether the requester demonstrated a genuinely distinct workflow
+        distinct_surface: whether the requester demonstrated a genuinely distinct surface
+      Include which leg(s) failed (one or both).
+    - What the requester wanted (the proposed role's intent and scope, from the creation request)
+    - Why it failed (the rejection rationale, including which criterion was not met and why)
+
+  filing:
+    path: "wiki/operations/{YYYY-MM-DD}_{role-slug}-creation-rejected.md"
+    # Filed to wiki/ knowledge base (NOT the role-ledger archive) — this is forward-looking
+    # learning about what NOT to create, not an archival record of something that existed.
+    source_fingerprint: "rejected:{proposed_role_id}@{ledger_head_hash}"
+
+  rationale: |
+    Role creation rejections are forward-looking guardrails. Without accretion, the same
+    proposed role shape will resurface in a future session — especially when the requester
+    changes (new session, different context). Filing the rejection record with the specific
+    gate failure (distinct workflow / distinct surface) gives future orchestrators a cached
+    answer: "this was already evaluated; here is why it did not qualify." Prevents redundant
+    evaluation overhead and keeps the role namespace from drifting toward over-specialization.
+```
+
+**Both triggers bypass the three-condition gate** (novelty / reuse value / native check) — the ledger event itself is the novelty signal and organizational learning is definitionally reusable across sessions. They enter the filing pipeline at **step_3_scope_classification** (project vs. global) and proceed through taxonomy, embedding, and permission gates normally.
+
+**Non-triggers for role lifecycle events:**
+- Role Card updates that do not retire the role (operational state change, not lifecycle event)
+- KPI threshold adjustments mid-lifecycle (not retirement)
+- Role-to-role handoff notes (covered by normal evaluative+ accretion if novel)
 
 ### Non-Triggers
 
@@ -148,10 +222,12 @@ Only **terminal artifacts** accrete to Tier 0 (wiki). Intermediate artifacts sta
 **Terminal state indicators** — an artifact is terminal when ALL of the following hold:
 1. Core question answered with evidence (findings are self-contained)
 2. No critical open questions that would change the conclusions
-3. Boundaries and limitations are explicit
-4. Anti-patterns documented where applicable
+3. Boundaries and limitations are explicit — schema-enforced via M03 `applicability_boundaries` required field (v7.8.0)
+4. Anti-patterns documented — schema-enforced via M03 `anti_patterns` required field in hc-builder-to-adversarial-critic (v7.8.0)
 5. No active revision loop (Critic ↔ Builder cycle has closed)
 6. Grounding score ≥ 0.6 (Module 15)
+
+Conditions 1, 2, 5 remain LLM-judged. Conditions 3, 4 are now schema-enforced (presence check at the Builder → Adversarial Critic handoff boundary). Condition 6 is deterministic (threshold on grounding_score).
 
 **Intermediate artifacts** (file to Tier 2 with `accretion_pending: true`):
 - Draft specs mid-revision
@@ -272,10 +348,15 @@ accretion_candidate:
   # New entries MUST populate provenance.source_mode; consumers MUST use the
   # accessor shim: candidate.provenance?.source_mode ?? candidate.source_mode
   source_mode: [DEPRECATED 7.3.0 — see provenance.source_mode below]
-  source_session: redacted
+  source_session: [session identifier]
   confidence: [mode's output confidence at time of production]
   grounding_score: [per Module 15]
-  novelty_type: [new_pattern | contradiction | reusable_analysis | reusable_diagnostic | transferable_framework | template_candidate]
+  semantic_novelty_score: float | null  # NEW 7.8.0 (G21-1). MemPalace top-1 cosine similarity against existing wiki.
+                                         # Null = MemPalace unavailable or pre-M22-Phase-2; fallback to LLM-judged novelty.
+                                         # Thresholds: >= 0.92 → semantic_duplicate (reject unless contradiction carve-out);
+                                         #             0.75-0.92 → novelty_ambiguous (surface for human confirm);
+                                         #             < 0.75 → novel (proceed).
+  novelty_type: [new_pattern | contradiction | reusable_analysis | reusable_diagnostic | transferable_framework | template_candidate | organizational_learning]  # organizational_learning added 7.7.0 — NEW 7.35.0
   knowledge_target: [where it should be filed — wiki section, concept article, or index entry]
   staleness_risk: [stable | slow_decay | fast_decay]
   importance: [integer 1-5 — base value independent of recency, aligns with Module 17 decay model]
@@ -286,7 +367,7 @@ accretion_candidate:
   # Provenance — added 7.3.0 (SPEC 4 D2)
   # ---------------------------------------------------------------------------
   #
-  # Required for candidates emitted post-2026-06-13 by [project] runtime (Contract B,
+  # Required for candidates emitted post-2026-06-13 by loop runtime (Contract B,
   # Module 03 hc-runtime-to-accretion-gate). Consumed by step_3d_provenance_gate to
   # route cross-cutting novel/predictive candidates through surface_for_human_review.
   # Grandfather rule: entries with top-level source_mode AND created < 2026-07-01
@@ -295,8 +376,8 @@ accretion_candidate:
   # not block. Shim fallback (`?? candidate.source_mode`) sunsets 90 days post-cutover.
   #
   provenance:
-    loop_id: string         # required when emitted by [project]; null when direct orchestrator
-    run_id: string          # required when emitted by [project]; null when direct orchestrator
+    loop_id: string         # required when emitted by the loop runtime; null when direct orchestrator
+    run_id: string          # required when emitted by the loop runtime; null when direct orchestrator
     decision_tag: string    # required; enum [reckoning, evaluative_judgment, predictive_judgment, novel_judgment]
     source_mode: string     # required; moved from top-level in 7.3.0
     signals: array          # optional; entries:
@@ -315,6 +396,7 @@ accretion_candidate:
       transferable_framework: 4 # Frameworks shape future decisions
       reusable_diagnostic: 2    # Diagnostics are useful but narrow
       template_candidate: 2     # Templates are useful but low-consequence
+      organizational_learning: 4  # Role lifecycle learning shapes operational decisions — NEW 7.35.0
     source_mode_boost:
       # source_mode lookup uses accessor shim (added 7.3.0, SPEC 4 D2b):
       #   source_mode = candidate.provenance?.source_mode ?? candidate.source_mode
@@ -421,6 +503,87 @@ claude_code_runtime:
     - Check existing wiki/ directories for duplicate or superseding entries
 
   filing:
+    step_1_semantic_novelty_check:
+      # Added 7.8.0 (G21-1). Runs immediately after output is flagged as an accretion candidate
+      # (three-condition gate passed), BEFORE step_2c activation profile assignment.
+      # Hardens the LLM-judged novelty check (Condition 1) with a structural signal.
+      action:
+        - Call mempalace_check_duplicate or mempalace_search against the candidate body
+        - Record top-1 cosine similarity as semantic_novelty_score on the candidate metadata
+      outcome_table:
+        score_lt_0_75:
+          label: novel
+          action: proceed to step_2c
+          rationale: "Low similarity confirms the candidate extends existing knowledge."
+        score_0_75_to_0_92:
+          label: novelty_ambiguous
+          action: surface_for_human_confirmation
+          show_to_user:
+            - candidate body (full)
+            - top-1 matching wiki entry title + similarity score
+            - "Is this genuinely new or a restatement?"
+          user_options:
+            - proceed (novel — continue to step_2c)
+            - reject (duplicate — log to compile.md as semantic_duplicate)
+        score_gte_0_92:
+          label: semantic_duplicate
+          action: reject (do not file)
+          log_to: compile_log_format with reason "semantic_duplicate" and matched_entry reference
+          contradiction_carve_out: |
+            If score >= 0.92 AND the candidate body contains an opposing claim polarity
+            relative to the matched entry (e.g., "X is false" vs. matched entry asserts X),
+            do NOT auto-reject. Route to Critic linter contradiction workflow instead.
+            Log to compile.md with reason "semantic_match_contradiction_routed".
+      null_fallback:
+        condition: "MemPalace unavailable OR semantic_novelty_score is null (pre-M22-Phase-2)"
+        action: |
+          Proceed to step_2c using existing LLM-judged novelty check (unchanged behavior).
+          Log to compile.md: "semantic_novelty_check: skipped (MemPalace unavailable)".
+          Do not block on unavailability — gate degrades gracefully to pre-7.8.0 behavior.
+      gate_hardening_class: hybrid
+        # Threshold comparison is deterministic once the score is known.
+        # MemPalace index quality (the source of the score) is soft — index must be trusted.
+        # Null-path degrades to existing LLM-judged behavior (fully soft).
+
+    step_2_reuse_value_check:
+      # Added 7.9.0 (G21-2). Runs after step_1_semantic_novelty_check (novelty confirmed),
+      # before step_2c_activation_profile. Replaces free-form LLM reuse judgment with a
+      # routing table keyed on novelty_type.
+      routing_table:
+        auto_pass:
+          types: [new_pattern, transferable_framework, contradiction, organizational_learning]
+          rationale: |
+            Reuse is a structural property of the category — patterns, frameworks, contradictions,
+            and organizational learning are definitionally worth persisting for future queries.
+            No grounding floor check needed beyond the gate-level 0.6 minimum.
+          action: proceed to step_2c_activation_profile
+
+        grounding_gated:
+          - types: [reusable_analysis, reusable_diagnostic]
+            pass_threshold: 0.75
+            on_pass: proceed to step_2c_activation_profile
+            on_fail:
+              action: surface_for_human_confirmation
+              message: "Reuse value uncertain — {novelty_type} at grounding {score} (threshold 0.75). File or discard?"
+              user_options:
+                - proceed (file — human overrides threshold)
+                - discard (log to compile.md as reuse_below_threshold)
+
+          - types: [template_candidate]
+            pass_threshold: 0.80
+            on_pass: proceed to step_2c_activation_profile
+            on_fail:
+              action: surface_for_human_confirmation
+              message: "Reuse value uncertain — template_candidate at grounding {score} (threshold 0.80). File or discard?"
+              user_options:
+                - proceed (file — human overrides threshold)
+                - discard (log to compile.md as reuse_below_threshold)
+
+      gate_hardening_class: hybrid
+        # Routing table dispatch is deterministic (lookup on controlled vocabulary enum).
+        # grounding_score input is hybrid/soft (M15 v6.6.0 cap-not-floor is structural cap;
+        # llm_component remains soft).
+
     step_2c_activation_profile:
       # Added 7.1.0. Runs after the three-condition gate, before step_3 scope classification.
       # Assigns trigger/decidability/miss_cost/native. Does NOT validate scope cross-cuts.
@@ -522,7 +685,7 @@ claude_code_runtime:
     step_3d_provenance_gate:
       # Added 7.3.0 (SPEC 4 D1). Runs after step_3 (scope known) and step_3c (profile
       # cross-cuts validated), before step_4a (taxonomy). Consumes Contract B provenance
-      # (Module 03 hc-runtime-to-accretion-gate) emitted by [project] runtime.
+      # (Module 03 hc-runtime-to-accretion-gate) emitted by loop runtime.
       description: |
         Cross-cutting wiki entries (~/.claude/wiki/) derived from novel or predictive
         decisions require an external vetting signal — separate-verifier sign-off OR
@@ -1033,7 +1196,7 @@ Every accreted entry carries temporal metadata for lifecycle management.
 ```yaml
 accretion_temporal_metadata:
   created: [ISO datetime — when the knowledge was produced]
-  source_session: redacted
+  source_session: [session identifier — where it was produced]
   staleness_risk: [stable | slow_decay | fast_decay]
   
   staleness_windows:
@@ -1309,3 +1472,5 @@ A downstream router that re-applies its own novelty or grounding check on alread
 - `22_Semantic_Wiki_Search.md` — reads the Tier 0 vector index this module writes
 - `23_Taxonomy_Enforcement.md` — taxonomy validation is Gate 4a of the filing protocol
 - `24_Verbatim_History_Mining.md` — high-importance Tier 3 entries may be promoted to Tier 0 via this module
+- `31_Research_Loop_Protocol.md` — (7.6.0) Multi-session research loop; falsified DECISIONs from loop runs are primary source of anti-knowledge accretion candidates
+- `27_Project_Continuity_Layer.md` — (7.6.0) Event ledger substrate; DEADIDEA projection provides structured input for anti-knowledge accretion (pattern, tags[], killing_evidence, decision_id)

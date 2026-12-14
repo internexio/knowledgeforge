@@ -100,7 +100,7 @@ I ran a Pareto pass: which modules produced measurable results in daily work, wh
 
 What survived: Builder, Critic, Debugger, Strategist, Expert, Synthesizer, Calibrator, Coordinator, Navigator. Each one addresses a real, recurring failure mode. Nothing in the list exists for completeness.
 
-The 31 underlying modules (M00–M30) implement those nine modes plus the cross-cutting infrastructure they share: memory architecture, decision classification, knowledge accretion, grounding scores, the Role Agent Layer (M29) for persistent business roles above the mode level, and the Completion Gate (M30) for independent verification of agent work.
+The 32 underlying modules (M00–M31) implement those nine modes plus the cross-cutting infrastructure they share: memory architecture, decision classification, knowledge accretion, grounding scores, the Role Agent Layer (M29) for persistent business roles above the mode level, and the Completion Gate (M30) for independent verification of agent work.
 
 ---
 
@@ -138,7 +138,7 @@ See [`docs/install.md`](docs/install.md) for the full guide: `settings.json` con
 - [Claude Code standalone](https://github.com/internexio/knowledgeforge-cc) / [Claude Projects standalone](https://github.com/internexio/knowledgeforge-cp): pre-compiled single-platform repos
 - [Full install guide](docs/install.md) — CC + CP paths, `settings.json` config, all platforms, add-ons
 - [Add-ons](docs/add-ons.md) — MemPalace, Gemini Routing, Beads, GitNexus, Asta, COS, Orchestra
-- [Modules](docs/modules.md) — all 31 modules with versions and purposes
+- [Modules](docs/modules.md) — all 32 modules with versions and purposes
 - [Completion Gate grader](tools/kf-grader/README.md): reference implementation of M30 with independent grading, signed verdicts and an install runbook
 - [Changelog](CHANGELOG.md) — full version history
 - [Exploration prompts](EXPLORATION_PROMPTS.md) — ready-to-paste prompts that exercise specific KF behaviors
@@ -159,4 +159,4 @@ See [`SECURITY.md`](SECURITY.md) for the vulnerability reporting process.
 
 Apache-2.0. Copyright 2026 David Pedersen. See [`LICENSE`](LICENSE).
 
-**Version:** 7.37.0 | **Modules:** 31 (M00–M30)
+**Version:** 7.38.0 | **Modules:** 32 (M00–M31)

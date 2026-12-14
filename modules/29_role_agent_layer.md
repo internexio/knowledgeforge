@@ -10,7 +10,7 @@ module:
   topics: [role-agents, org-chart, charters, templates, role-generation, portfolio-registry, event-ledger, raci, decision-authority, paired-integration]
   contexts: [role-invocation, portfolio-management, cross-project-coordination, custom-agent-creation, delegation]
   difficulty: intermediate
-  related: [00_Orchestrator, 02_Builder_Agent, 03_Coordination_Patterns, 04_Specification_Templates, 07_Critic_Agent, 11_Calibrator_Agent, 13_Decision_Classification, 16_Operational_Bounds, 19_Memory_Architecture, 20_Permission_Model, 21_Knowledge_Accretion, 25_Entity_Relationship_Analysis, 26_Research_Loop_Protocol, 27_Project_Continuity_Layer, 28_Strategist_Protocol]
+  related: [00_Orchestrator, 02_Builder_Agent, 03_Coordination_Patterns, 04_Specification_Templates, 07_Critic_Agent, 11_Calibrator_Agent, 13_Decision_Classification, 16_Operational_Bounds, 19_Memory_Architecture, 20_Permission_Model, 21_Knowledge_Accretion, 25_Entity_Relationship_Analysis, 31_Research_Loop_Protocol, 27_Project_Continuity_Layer, 28_Strategist_Protocol]
   added_in: "7.35.0"
   changelog:
     1.0.0:

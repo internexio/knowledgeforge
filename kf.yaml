@@ -1,5 +1,5 @@
 name: KnowledgeForge
-version: 7.37.1
+version: 7.38.0
 description: >
   Multi-platform, multi-model reasoning framework.
   Single source of truth for all KF variants.
@@ -36,10 +36,28 @@ variants:
     note: Does not exist yet — Phase 8
 
 modules:
-  count: 31
-  range: "00–30"
+  count: 32
+  range: "00–31"
 
 changelog:
+  - version: 7.38.0
+    date: 2026-12-14
+    driver: reconcile-core-and-public
+    note: |
+      Reconciled the public line (7.37.x: Completion Gate, KF-LOOP, release hardening) with the
+      core line (7.35.0: Role Agent Layer, Project Continuity, Strategist Protocol, Role Layer
+      routing). The two had not been merged since 2026-08-10.
+      Modules reconciled: 00 (7.36.0), 03 (7.9.0), 04 (7.6.0), 07 (7.9.0), 14 (6.8.0),
+      16 (7.6.0), 19 (7.8.0), 20 (7.3.0). Core-side updates taken as-is: 02, 09, 15, 17, 21,
+      27, 28, 29.
+      Renumbering: core's Research Loop Protocol was numbered 26, which collides with public's
+      26_KF_Loop_Substrate. It is now 31_Research_Loop_Protocol; references updated in M19, M21,
+      M27, M28, M29.
+      Metric collision: the role budget circuit breaker (core metric 11) is now metric 14;
+      metrics 11-13 stay with the Module 30 grader.
+      Handoff Contract Registry: 15 contracts (public hc-worker-to-grader plus core
+      hc-coordinator-to-builder).
+      M27-M29 and M31 are Claude Code docs only; they are not shipped to the Claude Projects build.
   - version: 7.37.1
     date: 2026-12-14
     driver: public-release-readiness
