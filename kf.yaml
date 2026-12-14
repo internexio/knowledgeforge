@@ -1,5 +1,5 @@
 name: KnowledgeForge
-version: 7.39.0
+version: 7.39.1
 description: >
   Multi-platform, multi-model reasoning framework.
   Single source of truth for all KF variants.
@@ -40,6 +40,13 @@ modules:
   range: "00–31"
 
 changelog:
+  - version: 7.39.1
+    date: 2026-12-14
+    driver: cp-wiki-artifacts
+    note: |
+      Claude Projects: project knowledge is flat, so the wiki cannot be uploaded. M00 7.37.1 tells
+      the CP agent to create wiki entries as artifacts (taxonomy frontmatter, dated filename) that
+      the user saves to the repo's wiki/<domain>/ folder.
   - version: 7.39.0
     date: 2026-12-14
     driver: cp-instructions-16k-limit
