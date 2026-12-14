@@ -25,6 +25,9 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CORE_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 COMPILER="${CORE_ROOT}/compiler/kf-compile.py"
+# The compiler needs PyYAML; the default python3 in non-interactive shells often lacks it.
+PY=""; for c in python3.11 python3.12 python3 python3.13; do command -v "$c" >/dev/null && "$c" -c 'import yaml' 2>/dev/null && { PY="$c"; break; }; done
+[ -n "$PY" ] || { echo "[verify] no python with PyYAML found"; exit 2; }
 
 TARGET="${1:-all}"
 shift 2>/dev/null || true
@@ -57,11 +60,11 @@ run_compare() {
     rsync -a --quiet "${src_repo}/" "${out_b}/"
 
     # Build A
-    python3 "${COMPILER}" --target "${target}" --output "${out_a}" \
+    "${PY}" "${COMPILER}" --target "${target}" --output "${out_a}" \
         2>/dev/null || { echo "[verify] Build A failed for ${target}"; exit 2; }
 
     # Build B
-    python3 "${COMPILER}" --target "${target}" --output "${out_b}" \
+    "${PY}" "${COMPILER}" --target "${target}" --output "${out_b}" \
         2>/dev/null || { echo "[verify] Build B failed for ${target}"; exit 2; }
 
     # Diff — strip compile-header lines defensively, then compare.
