@@ -1,5 +1,5 @@
 name: KnowledgeForge
-version: 7.39.2
+version: 7.39.3
 description: >
   Multi-platform, multi-model reasoning framework.
   Single source of truth for all KF variants.
@@ -40,6 +40,12 @@ modules:
   range: "00–31"
 
 changelog:
+  - version: 7.39.3
+    date: 2026-12-14
+    driver: cp-review-rule
+    note: |
+      M00 7.37.3: the CP kernel no longer forbids next actions after a review, so the Critic and
+      Builder templates keep their Recommendations and Next Steps sections.
   - version: 7.39.2
     date: 2026-12-14
     driver: cp-completeness-review
