@@ -58,7 +58,7 @@ agent:
       type: string | number | boolean | object | array
       required: true | false
       description: [What this is and where it comes from]
-      grounding_score: [0.0-1.0]  # NEW 6.0 — expected grounding of this input (KF-3)
+      grounding_score: [0.0-1.0]
       schema:  # If object or array
         [field]: [type]
       validation:  # Optional
@@ -71,11 +71,11 @@ agent:
       format: json | markdown | code | yaml
       structure:
         [field]: [type and description]
-      grounding_expectation: [minimum grounding score for output claims]  # NEW 6.0 (KF-3)
+      grounding_expectation: [minimum grounding score for output claims]
       examples:
         - [example output]
         
-  # DESIGN DECISIONS                    # NEW 6.0 section (KF-5)
+  # DESIGN DECISIONS
   design_decisions:
     - decision: [what was decided]
       decision_type: reckoning | evaluative_judgment | predictive_judgment | novel_judgment
@@ -101,9 +101,9 @@ agent:
     sends_to:
       - agent_id: [target_agent]
         message_types: [what it sends]
-    coordination: sequential | parallel | hierarchical | consensus | hybrid  # NEW 6.0 — hybrid added
+    coordination: sequential | parallel | hierarchical | consensus | hybrid
     
-  # MONITORING                          # NEW 6.0 section (KF-2)
+  # MONITORING
   monitoring:
     primary_risk: circular_reasoning | context_overflow | confidence_degradation
     secondary_risk: [second most likely failure mode]
@@ -111,7 +111,7 @@ agent:
       confidence_floor: [0.0-1.0]
       max_strategy_switches: [number]
       
-  # CAPABILITIES WHEN SUB-AGENT         # NEW 6.1 section (Module 20)
+  # CAPABILITIES WHEN SUB-AGENT
   capabilities_when_subagent:
     read: [what this agent can read when operating as a chain step]
     write: [what this agent can write — typically only its own output type]
@@ -120,7 +120,7 @@ agent:
     escalate: [conditions requiring orchestrator approval]
     restriction: [plain-language summary of boundaries]
     
-  # RISK TIER                           # NEW 6.1 section (Module 20)
+  # RISK TIER
   risk_tier:
     base_tier: LOW | MEDIUM | HIGH       # Based on decision type of typical output
     chain_escalation: true | false       # Does chain participation escalate tier?
@@ -140,7 +140,7 @@ agent:
     - [measurable_outcome_1]
     - [measurable_outcome_2]
     
-  # TESTABILITY                         # NEW 6.0 section (KF-1)
+  # TESTABILITY
   testability:
     evaluation_criteria:
       - criterion: [measurable quality dimension]
@@ -233,7 +233,7 @@ critique:
       high: [number]
       medium: [number]
       low: [number]
-    calibration:                         # NEW 6.0 (KF-1)
+    calibration:
       runs: [N — number of evaluation runs]
       overall_stability: stable | moderate | unstable
   
@@ -245,9 +245,9 @@ critique:
       issue: [what's missing or wrong]
       impact: [why this blocks implementation]
       fix: [specific remediation]
-      decision_type: reckoning | evaluative_judgment  # NEW 6.0 (KF-5)
-      confidence: [σ=X, N=Y]            # NEW 6.0 (KF-1) — severity stability across runs
-      grounding: [0.0-1.0]              # NEW 6.0 (KF-3) — how grounded is the evidence
+      decision_type: reckoning | evaluative_judgment
+      confidence: [σ=X, N=Y]
+      grounding: [0.0-1.0]
       
   high_priority:  # Significant problems
     - id: [finding_id]
@@ -256,9 +256,9 @@ critique:
       problem: [what's wrong]
       risk: [what could happen]
       fix: [specific remediation]
-      decision_type: reckoning | evaluative_judgment  # NEW 6.0
-      confidence: [σ=X, N=Y]            # NEW 6.0
-      grounding: [0.0-1.0]              # NEW 6.0
+      decision_type: reckoning | evaluative_judgment
+      confidence: [σ=X, N=Y]
+      grounding: [0.0-1.0]
       
   medium_priority:  # Notable improvements
     - id: [finding_id]
@@ -288,7 +288,7 @@ critique:
       recommended_handling: [what should happen]
       suggested_addition: [where and how to address]
   
-  # BIAS CHECKS                         # NEW 6.0 section (KF-1)
+  # BIAS CHECKS
   bias_checks:
     label_bias:
       tested: true | false
@@ -339,7 +339,7 @@ synthesis:
   patterns:
     - name: [descriptive pattern name]
       structure: [core elements defining this pattern]
-      confidence: [σ=X, N=Y, across Z examples]  # NEW 6.0 (KF-1)
+      confidence: [σ=X, N=Y, across Z examples]
       when_to_use:
         - [condition_1]
         - [condition_2]
@@ -351,7 +351,7 @@ synthesis:
           manifestation: [how pattern appears]
       variation_points:
         - [what can be customized]
-      temporal_context:                  # NEW 6.0 (KF-6)
+      temporal_context:
         first_observed: [when pattern first appeared]
         stability: stable | evolving | emerging | declining
         domain_scope: universal | domain-specific | era-specific
@@ -370,10 +370,10 @@ synthesis:
   # ANTI-PATTERNS (strengthened in 6.0 — mandatory, one per pattern minimum)
   anti_patterns:
     - name: [anti-pattern name]
-      for_pattern: [which pattern this is the anti-pattern of]  # NEW 6.0
+      for_pattern: [which pattern this is the anti-pattern of]
       looks_like: [how it manifests]
       why_fails: [consequence]
-      failure_example: [specific scenario demonstrating the failure]  # NEW 6.0 — required
+      failure_example: [specific scenario demonstrating the failure]
       instead: [correct approach]
       
   # ABSTRACTION LEVELS
@@ -423,7 +423,7 @@ diagnosis:
       - [what was tried]
       - [result]
       
-  # MONITOR DATA                        # NEW 6.0 section (KF-2)
+  # MONITOR DATA
   monitor_data:
     checks_triggered:
       - check: circular_reasoning | context_overflow | confidence_degradation | none
@@ -456,8 +456,8 @@ diagnosis:
   root_cause:
     description: [identified root cause]
     confidence: [0.0-1.0]
-    calibrated_confidence: [σ=X, N=Y]   # NEW 6.0 (KF-1) — multi-run stability
-    grounding: [0.0-1.0]                # NEW 6.0 (KF-3) — evidence trust level
+    calibrated_confidence: [σ=X, N=Y]
+    grounding: [0.0-1.0]
     evidence:
       - [supporting evidence 1]
       - [supporting evidence 2]
@@ -466,7 +466,7 @@ diagnosis:
       - hypothesis: [id]
         reason: [why eliminated]
         
-  # TEMPORAL CONTEXT                    # NEW 6.0 section (KF-6)
+  # TEMPORAL CONTEXT
   temporal_context:
     first_occurrence: [when problem first appeared]
     related_changes: [what changed around that time]
@@ -508,7 +508,7 @@ strategic_decision:
   # IDENTITY
   id: [unique-decision-id]
   decision_type: prioritization | sequencing | build_buy_defer | architectural
-  decision_classification: reckoning | evaluative_judgment | predictive_judgment | novel_judgment  # NEW 6.0 (KF-5)
+  decision_classification: reckoning | evaluative_judgment | predictive_judgment | novel_judgment
   strategist: strategist-001
   timestamp: [iso_datetime]
   time_horizon: immediate | short-term | medium-term | long-term
@@ -532,7 +532,7 @@ strategic_decision:
     - id: [option_id]
       name: [option name]
       description: [what this option entails]
-      decision_type: reckoning | evaluative_judgment | predictive_judgment | novel_judgment  # NEW 6.0 (KF-5) — per option
+      decision_type: reckoning | evaluative_judgment | predictive_judgment | novel_judgment
       alignment:
         - goal: [goal_id]
           score: [high | medium | low]
@@ -565,7 +565,7 @@ strategic_decision:
         sacrifices: [what B provides over A]
         decision_factor: [what tips the balance]
         
-  # CALIBRATED RANKING                  # NEW 6.0 section (KF-1)
+  # CALIBRATED RANKING
   calibrated_ranking:
     runs: [N]
     rankings:
@@ -592,7 +592,7 @@ strategic_decision:
     sacrifices:
       - [what this choice gives up]
     why_acceptable: [why trade-off makes sense now]
-    confidence: [σ=X, N=Y]              # NEW 6.0 (KF-1)
+    confidence: [σ=X, N=Y]
     
   # REVERSIBILITY
   reversibility:
@@ -668,7 +668,7 @@ process:
       source: [where it comes from]
       required: true | false
       
-  # DEPENDENCY GRAPH                    # NEW 6.0 section (Coordinator)
+  # DEPENDENCY GRAPH
   dependency_graph:
     hard_dependencies:                  # A's output feeds B — B cannot start without A
       - from: [step_id]
@@ -691,7 +691,7 @@ process:
       agent: [agent_id that performs this]
       mode: navigator | builder | coordinator | expert | critic | synthesizer | debugger | strategist | calibrator
       action: [what happens]
-      decision_type: reckoning | evaluative_judgment | predictive_judgment | novel_judgment  # NEW 6.0 (KF-5)
+      decision_type: reckoning | evaluative_judgment | predictive_judgment | novel_judgment
       inputs:
         - [from trigger or previous steps]
       outputs:
@@ -712,7 +712,7 @@ process:
     - condition: [when this branch activates]
       steps: [step_ids to execute]
       
-  # MONITORING                          # NEW 6.0 section (KF-2)
+  # MONITORING
   monitoring:
     per_step:
       - step: [step_id]
@@ -756,7 +756,7 @@ message:
   type: request | response | notification | error
   priority: low | normal | high | urgent
   mode: navigator | builder | coordinator | expert | critic | synthesizer | debugger | strategist | calibrator
-  decision_type: reckoning | evaluative_judgment | predictive_judgment | novel_judgment  # NEW 6.0 (KF-5)
+  decision_type: reckoning | evaluative_judgment | predictive_judgment | novel_judgment
   
   # CONTENT
   content:
@@ -775,7 +775,7 @@ message:
     result:
       [output_data]
     confidence: [0.0-1.0]
-    grounding: [0.0-1.0]                # NEW 6.0 (KF-3)
+    grounding: [0.0-1.0]
     next_suggested: [follow-up action if any]
     
     # For errors:
@@ -790,7 +790,7 @@ message:
     timeout: [seconds]
     retry_count: [number]
     trace_id: [for debugging]
-    graph_position: [step in dependency graph]  # NEW 6.0 (Coordinator)
+    graph_position: [step in dependency graph]
 ```
 
 ---
@@ -958,16 +958,16 @@ trigger_disambiguator:
 
 ---
 
-### td-role-vs-builder (NEW 7.35.0) # NEW 7.35.0
+### td-role-vs-builder (NEW 7.35.0)
 
 Resolves ambiguity when a user asks to "create", "define", or "build" something that could be either a standing organizational role (route to M29 §6 generation pipeline) or a one-off specification artifact (route to Builder mode).
 
 ```yaml
 trigger_disambiguator:
-  id: td-role-vs-builder  # NEW 7.35.0
+  id: td-role-vs-builder
   name: Role Pipeline vs Builder Mode
   version: 1.0.0
-  added_in: "7.35.0"  # NEW 7.35.0
+  added_in: "7.35.0"
 
   purpose: >
     Resolve ambiguity when a user asks to "create", "define", or "build" something
@@ -1006,7 +1006,7 @@ trigger_disambiguator:
         ephemeral  → builder
     fallback: user_disambiguation
 
-  examples:  # NEW 7.35.0
+  examples:
     role_pipeline:
       - "Create a marketing agent for my business"
       - "Set up an AI employee who handles our invoicing"
@@ -1034,7 +1034,7 @@ trigger_disambiguator:
         as the canonical entry-point guard so the generation pipeline is never
         invoked for one-off artifact requests.
 
-  used_by: [00_Orchestrator, 29_Role_Agent_Layer]  # NEW 7.35.0
+  used_by: [00_Orchestrator, 29_Role_Agent_Layer]
 
   capabilities_when_subagent:
     read: [trigger_phrase, candidate_modes, current_chain_context]
@@ -1071,7 +1071,7 @@ handoff:
     task_completed: [what source agent did]
     result: [outcome]
     confidence: [0.0-1.0]
-    grounding: [0.0-1.0]                # NEW 6.0 (KF-3) — how grounded is the result
+    grounding: [0.0-1.0]
     
   # WHAT WAS LEARNED
   discoveries:
@@ -1086,8 +1086,8 @@ handoff:
   # INSTRUCTION FOR TARGET
   instruction:
     task: [specific action required]
-    decision_type: reckoning | evaluative_judgment | predictive_judgment | novel_judgment  # NEW 6.0 (KF-5)
-    reasoning_budget: minimal | moderate | significant | maximum                           # NEW 6.0 (KF-5)
+    decision_type: reckoning | evaluative_judgment | predictive_judgment | novel_judgment
+    reasoning_budget: minimal | moderate | significant | maximum
     constraints:
       - [limit_1]
       - [limit_2]
@@ -1096,7 +1096,7 @@ handoff:
       structure: [schema]
     deadline: [if applicable]
     
-  # GRAPH POSITION                      # NEW 6.0 section (Coordinator)
+  # GRAPH POSITION
   graph_position:
     step: [current step in dependency graph]
     completed_dependencies: [what has been resolved]
@@ -1115,7 +1115,7 @@ handoff:
       - decision: [what]
         by: [who]
         reasoning: [why]
-        decision_type: reckoning | evaluative_judgment | predictive_judgment | novel_judgment  # NEW 6.0
+        decision_type: reckoning | evaluative_judgment | predictive_judgment | novel_judgment
         reversible: true | false
     chain_position: [step X of Y]
     modes_engaged: [list of modes used so far]
@@ -1284,7 +1284,7 @@ context:
     started: [timestamp]
     current_phase: [where we are]
     modes_engaged: [navigator, builder, critic, ...]
-    dependency_graph:                    # NEW 6.0 (Coordinator)
+    dependency_graph:
       hard_deps: [list of A → B edges]
       parallel_clusters: [groups]
       critical_path: [longest chain]
@@ -1319,7 +1319,7 @@ context:
     pending:
       - step: [what remains]
         assigned_to: [agent or unassigned]
-        decision_type: [reckoning | evaluative | predictive | novel]  # NEW 6.0 (KF-5)
+        decision_type: [reckoning | evaluative | predictive | novel]
     blockers:
       - issue: [what's blocking]
         since: [timestamp]
@@ -1330,7 +1330,7 @@ context:
       decision: [what was decided]
       by: [agent_id]
       mode: [mode that made decision]
-      decision_type: reckoning | evaluative_judgment | predictive_judgment | novel_judgment  # NEW 6.0
+      decision_type: reckoning | evaluative_judgment | predictive_judgment | novel_judgment
       reasoning: [why]
       timestamp: [when]
       reversible: true | false
@@ -1344,9 +1344,9 @@ context:
       mode: [mode that created]
       version: [current version]
       status: draft | reviewed | approved
-      grounding_score: [0.0-1.0]         # NEW 6.0 (KF-3)
+      grounding_score: [0.0-1.0]
       
-  # MONITOR STATE                       # NEW 6.0 section (KF-2)
+  # MONITOR STATE
   monitor:
     active_checks: [which checks are running]
     recent_interventions:
@@ -1368,7 +1368,7 @@ assessment:
   assessed_by: [who conducted assessment]
   date: [when]
   
-  # CALIBRATION                         # NEW 6.0 section (KF-1)
+  # CALIBRATION
   calibration:
     runs_per_scenario: [N]
     overall_stability: stable | moderate | unstable
@@ -1383,22 +1383,22 @@ assessment:
     - criterion: [measurable outcome]
       target: [specific threshold]
       actual: [measured result]
-      std_dev: [σ across N runs]         # NEW 6.0
+      std_dev: [σ across N runs]
       passed: true | false
-      stability: stable | moderate | unstable  # NEW 6.0
+      stability: stable | moderate | unstable
       
   # TEST SCENARIOS
   test_scenarios:
     - id: scenario_1
       name: [Human-readable name]
       description: [what this tests]
-      test_type: strength | boundary | weakness  # NEW 6.0 — Calibench categories
+      test_type: strength | boundary | weakness
       input: [example input]
       expected_output: [what should happen]
       actual_output: [what did happen]
       passed: true | false
-      mean_score: [across N runs]        # NEW 6.0
-      std_dev: [σ]                       # NEW 6.0
+      mean_score: [across N runs]
+      std_dev: [σ]
       notes: [observations]
       
   # FAILURE MODES
@@ -1407,32 +1407,32 @@ assessment:
       condition: [what triggers it]
       frequency: rare | occasional | frequent
       severity: low | medium | high | critical
-      severity_confidence: [σ=X, N=Y]   # NEW 6.0 (KF-1)
+      severity_confidence: [σ=X, N=Y]
       mitigation: [how to handle]
       
   # QUALITY METRICS
   quality_metrics:
     relevance:
       score: [0-10]
-      std_dev: [σ across N runs]         # NEW 6.0
+      std_dev: [σ across N runs]
       notes: [observations]
     completeness:
       score: [0-10]
-      std_dev: [σ]                       # NEW 6.0
+      std_dev: [σ]
       notes: [observations]
     accuracy:
       score: [0-10]
-      std_dev: [σ]                       # NEW 6.0
+      std_dev: [σ]
       notes: [observations]
     actionability:
       score: [0-10]
-      std_dev: [σ]                       # NEW 6.0
+      std_dev: [σ]
       notes: [observations]
       
   # SUMMARY
   summary:
     overall_status: pass | fail | conditional
-    calibrated_confidence: [σ=X, N=Y — stability of overall assessment]  # NEW 6.0
+    calibrated_confidence: [σ=X, N=Y — stability of overall assessment]
     strengths:
       - [strength_1]
       - [strength_2]
@@ -1455,14 +1455,14 @@ configuration:
   ai_coder: claude-code | cursor | copilot | aider
   generated_by: calibrator-001
   timestamp: [iso_datetime]
-  complexity: simple | moderate | complex  # NEW 6.0 (Calibrator)
+  complexity: simple | moderate | complex
   
   # STACK
   stack:
     - name: [technology]
       version: [pinned version]
       rationale: [why this version]
-      decision_type: reckoning           # NEW 6.0 (KF-5) — version pins are always reckonings
+      decision_type: reckoning
       
   # CONVENTIONS
   conventions:
@@ -1481,13 +1481,13 @@ configuration:
       - category: [error-handling | types | testing | security]
         instruction: [specific rule]
         example: [code example]
-        decision_type: reckoning | evaluative_judgment  # NEW 6.0 (KF-5)
+        decision_type: reckoning | evaluative_judgment
     dont:
       - category: [category]
         instruction: [anti-pattern]
         example: [bad code example]
         
-  # COMPLIANCE                          # NEW 6.0 section (Calibrator)
+  # COMPLIANCE
   compliance:
     frameworks: [HIPAA | SOC2 | PCI | none]
     sections:
@@ -1510,7 +1510,7 @@ configuration:
     patterns: [anti-patterns]
     dependencies: [forbidden packages]
     
-  # DECISION LOG                        # NEW 6.0 section (KF-5)
+  # DECISION LOG
   decision_log:
     - decision: [what was decided]
       decision_type: reckoning | evaluative_judgment | novel_judgment
@@ -1812,7 +1812,7 @@ era_specification:
           required: true | false
           notes: [constraints or allowed values]
       aggregate_root: true | false      # Is this a primary entry point?
-      implicit: true | false            # NEW 6.6 — Was this entity undocumented before this ERA?
+      implicit: true | false
       decision_type: reckoning | evaluative_judgment
 
   # RELATIONSHIPS
@@ -1823,7 +1823,7 @@ era_specification:
       verb: [verb phrase — e.g., "activates", "produces", "references", "consumed_by"]
       cardinality: 1:1 | 1:N | N:1 | M:N
       direction: unidirectional | bidirectional
-      implicit: true | false            # NEW 6.6 — Was this relationship undocumented before this ERA?
+      implicit: true | false
       junction_entity: [entity_id]      # Required for M:N — names the mediating entity
       decision_type: reckoning | evaluative_judgment
 
@@ -1841,7 +1841,7 @@ era_specification:
         impact: [consequence]
         decision_type: evaluative_judgment | predictive_judgment
 
-    implicit_entities_surfaced:        # NEW 6.6 — key differentiator from standard ERD output
+    implicit_entities_surfaced:
       - entity_id: [id]
         name: [name]
         why_implicit: [why it was missing from original model]
@@ -1856,7 +1856,7 @@ era_specification:
   summary:
     entity_count: [N]
     relationship_count: [N]
-    implicit_entities_found: [N]       # NEW 6.6 — key metric: how much was undocumented
+    implicit_entities_found: [N]
     implicit_relationships_found: [N]
     highest_severity_finding: Low | Medium | High | Critical
     overall_model_health: clean | needs_attention | degraded

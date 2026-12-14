@@ -1683,9 +1683,9 @@ def compile_claude_projects(binding: dict, output_root: Path, dry_run: bool,
             raw = strip_cc_sections(source_text)
             raw = strip_changelog_from_metadata(raw)
             content = process_conditional_blocks(raw, effective_flags, "claude-projects")
+            content = re.sub(r"[ \t]*<!--.*?-->", "", content, flags=re.S)
+            content = re.sub(r"[ \t]+# NEW[^\n]*", "", content)
             if ref_file and cp_name == ref_file:
-                content = re.sub(r"[ \t]*<!--.*?-->", "", content, flags=re.S)
-                content = re.sub(r"[ \t]+# NEW[^\n]*", "", content)
                 content = content.replace(
                     "# KnowledgeForge Agent\n",
                     "# KnowledgeForge Orchestrator Reference\n\n"

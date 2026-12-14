@@ -5,7 +5,7 @@
 ```yaml
 module:
   title: Knowledge Accretion
-  version: 7.9.1
+  version: 7.9.2
   purpose: Cross-cutting detection-and-routing behavior that recognizes when mode outputs contain knowledge worth persisting and either auto-files it (Claude Code) or surfaces it as a compilation candidate (Claude Projects)
   topics: [knowledge-persistence, compile-query-enhance, wiki-generation, accretion-signals, knowledge-base-maintenance]
   contexts: [all-mode-execution, knowledge-management, session-outputs, persistent-storage]
@@ -13,6 +13,11 @@ module:
   related: [07_Critic_Agent, 08_Synthesizer_Agent, 09_Debugger_Agent, 10_Strategist_Agent, 02_Builder_Agent, 05_Expert_Agent_Example, 11_Calibrator_Agent, 12_Calibration_Layer, 14_Metacognitive_Monitor, 15_Grounding_Scores, 17_Temporal_Knowledge, 19_Memory_Architecture, 20_Permission_Model]
   added_in: "6.2"
   changelog:
+    7.9.2:
+      date: 2026-12-14
+      driver: cp-audit-gaps
+      changes:
+        - "Reworded the compiled-article hand-off: in Claude Projects the entry is an artifact the user saves to the repo, since project knowledge is flat."
     7.9.1:
       date: 2026-10-02
       driver: knowledgeforge-core-6wv.6
@@ -1033,7 +1038,7 @@ claude_project_runtime:
     **Accretion candidate** ([novelty_type])
     
     This [pattern/finding/analysis] has reuse value beyond this session.
-    Here's the compiled article ready to add to project knowledge:
+    Here's the compiled article ready to file in the wiki (in Claude Projects, deliver it as an artifact for the user to save to the repo; project knowledge is flat):
     
     ---
     [formatted markdown article with metadata header]
@@ -1477,7 +1482,7 @@ Claude Code: Auto-filed to wiki/patterns/retry-strategies.md. Updated index.md.
   → "Filed 'Exponential Backoff with Circuit Breaker' pattern to wiki/patterns/retry-strategies.md"
 
 Claude Project: Surfaced compiled article to user with metadata header.
-  → "This pattern has reuse value. Here's the compiled article ready to add to project knowledge:"
+  → "This pattern has reuse value. Here's the compiled article ready to file in the wiki (in Claude Projects, deliver it as an artifact for the user to save to the repo; project knowledge is flat):"
 ```
 
 ### Example 2: Critic Contradiction Detection (Linter)

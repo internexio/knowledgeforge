@@ -87,7 +87,7 @@ agent:
         examples: Demonstrations of pattern application
         anti_patterns: Common misapplications to avoid
 
-    - name: pattern_framework_output       # NEW 6.6.1 — Builder handoff artifact (SPEC-4 / ERA finding F3)
+    - name: pattern_framework_output
       type: artifact
       format: yaml
       description: |
@@ -121,7 +121,7 @@ agent:
         In all other cases, produce the standard markdown synthesis output.
       decision_type: evaluative_judgment
 
-    - name: cos_template_output            # NEW 6.7.0 — COS template artifact for comms patterns
+    - name: cos_template_output
       type: artifact
       format: json
       description: |
@@ -191,7 +191,7 @@ agent:
     - Anti-patterns prevent common misapplications
     - Examples demonstrate pattern at multiple scales/contexts
     
-  # CAPABILITIES WHEN SUB-AGENT         # NEW 6.1 (Module 20)
+  # CAPABILITIES WHEN SUB-AGENT
   capabilities_when_subagent:
     read: [examples_provided, routing_index, session_state, temporal_context]
     write: [pattern_output, framework_output, anti_patterns]
@@ -200,7 +200,7 @@ agent:
     escalate: [insufficient_examples, contradictory_patterns]
     restriction: "Read-only on source examples. Write access only to synthesis output."
     
-  # RISK TIER                           # NEW 6.1 (Module 20)
+  # RISK TIER
   risk_tier:
     base_tier: MEDIUM
     chain_escalation: false

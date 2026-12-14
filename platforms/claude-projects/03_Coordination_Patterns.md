@@ -205,9 +205,9 @@ handoff_contract_registry:
         - {name: design_decisions, type: array, required: true, description: "Each with decision_type tag"}
         - {name: grounding_scores, type: array, required: false, description: "Per Module 15"}
         - {name: accretion_candidate, type: object, required: false, description: "Per Module 21 if applicable"}
-        - {name: anti_patterns, type: array, required: true,  # NEW 7.8.0 (G21-9) — terminal state condition #4
+        - {name: anti_patterns, type: array, required: true,
            description: "At least one anti-pattern documenting what looks like the right approach but fails"}
-        - {name: applicability_boundaries, type: object, required: true,  # NEW 7.8.0 (G21-9) — terminal state condition #3
+        - {name: applicability_boundaries, type: object, required: true,
            description: "Explicit boundaries: applies_to, does_not_apply_to"}
     fallback_path:
       type: escalate_to_user
@@ -223,13 +223,13 @@ handoff_contract_registry:
         check_type: deterministic
         failure_action: retry_with_repair
         failure_severity: Sev2
-      - check_id: anti_patterns_present  # NEW 7.8.0 (G21-9) — schema-enforces terminal state condition #4
+      - check_id: anti_patterns_present
         assertion: "anti_patterns is non-null AND len(anti_patterns) >= 1"  # field-presence + cardinality
         check_type: deterministic
         failure_action: retry_with_repair
         failure_severity: Sev2
         note: "Converts terminal state condition #4 (anti-patterns documented) from LLM-judged to schema-enforced"
-      - check_id: applicability_boundaries_present  # NEW 7.8.0 (G21-9) — schema-enforces terminal state condition #3
+      - check_id: applicability_boundaries_present
         assertion: "applicability_boundaries is non-null"  # field-presence
         check_type: deterministic
         failure_action: retry_with_repair
@@ -251,20 +251,20 @@ handoff_contract_registry:
         - {name: adversarial_depth, type: object, required: true}
         - {name: design_implications, type: array, required: true}
         - {name: decision_type_exercised, type: string, required: true, validation: "enum: [reckoning, evaluative_judgment, predictive_judgment, novel_judgment]"}
-        # ROLE CONTEXT (optional — present only when invoked from a Role Card) # NEW 7.35.0
-        - name: role_context  # NEW 7.35.0
-          type: object  # NEW 7.35.0
-          required: false  # NEW 7.35.0
-          description: |  # NEW 7.35.0
-            Present only when the chain is invoked from a Role Card.  # NEW 7.35.0
-            Absent: Builder executes normally with no constraints.  # NEW 7.35.0
-            charter: role's mission statement (one sentence) — advisory; helps Builder align outputs with role mission.  # NEW 7.35.0
-            permissions: role's permissions object from Role Card — narrows Builder's tool access to role's tools_allow list.  # NEW 7.35.0
-            memory_scope: role's memory_scope object from Role Card — narrows Builder's write targets to role's write namespaces.  # NEW 7.35.0
-          fields:  # NEW 7.35.0
-            - {name: charter, type: string, required: false}  # NEW 7.35.0
-            - {name: permissions, type: object, required: false}  # NEW 7.35.0
-            - {name: memory_scope, type: object, required: false}  # NEW 7.35.0
+        # ROLE CONTEXT (optional — present only when invoked from a Role Card)
+        - name: role_context
+          type: object
+          required: false
+          description: |
+            Present only when the chain is invoked from a Role Card.
+            Absent: Builder executes normally with no constraints.
+            charter: role's mission statement (one sentence) — advisory; helps Builder align outputs with role mission.
+            permissions: role's permissions object from Role Card — narrows Builder's tool access to role's tools_allow list.
+            memory_scope: role's memory_scope object from Role Card — narrows Builder's write targets to role's write namespaces.
+          fields:
+            - {name: charter, type: string, required: false}
+            - {name: permissions, type: object, required: false}
+            - {name: memory_scope, type: object, required: false}
     fallback_path:
       type: route_to_navigator
       rationale: "Missing required field indicates upstream Expert spec failure; Navigator clarifies with user"
@@ -300,20 +300,20 @@ handoff_contract_registry:
         - {name: sequencing, type: array, required: true}
         - {name: reversibility_per_unit, type: array, required: true}
         - {name: trade_off_matrix, type: object, required: true}
-        # ROLE CONTEXT (optional — present only when invoked from a Role Card) # NEW 7.35.0
-        - name: role_context  # NEW 7.35.0
-          type: object  # NEW 7.35.0
-          required: false  # NEW 7.35.0
-          description: |  # NEW 7.35.0
-            Present only when the chain is invoked from a Role Card.  # NEW 7.35.0
-            Absent: Builder executes normally with no constraints.  # NEW 7.35.0
-            charter: role's mission statement (one sentence) — advisory; helps Builder align outputs with role mission.  # NEW 7.35.0
-            permissions: role's permissions object from Role Card — narrows Builder's tool access to role's tools_allow list.  # NEW 7.35.0
-            memory_scope: role's memory_scope object from Role Card — narrows Builder's write targets to role's write namespaces.  # NEW 7.35.0
-          fields:  # NEW 7.35.0
-            - {name: charter, type: string, required: false}  # NEW 7.35.0
-            - {name: permissions, type: object, required: false}  # NEW 7.35.0
-            - {name: memory_scope, type: object, required: false}  # NEW 7.35.0
+        # ROLE CONTEXT (optional — present only when invoked from a Role Card)
+        - name: role_context
+          type: object
+          required: false
+          description: |
+            Present only when the chain is invoked from a Role Card.
+            Absent: Builder executes normally with no constraints.
+            charter: role's mission statement (one sentence) — advisory; helps Builder align outputs with role mission.
+            permissions: role's permissions object from Role Card — narrows Builder's tool access to role's tools_allow list.
+            memory_scope: role's memory_scope object from Role Card — narrows Builder's write targets to role's write namespaces.
+          fields:
+            - {name: charter, type: string, required: false}
+            - {name: permissions, type: object, required: false}
+            - {name: memory_scope, type: object, required: false}
     # RESPONSE SCHEMA (NEW 7.6.0) — Builder's response back to Strategist.
     # Worked example of the upstream_invalidation signal (Module 04 7.4.0).
     # Scenario: Builder discovers during spec construction that a constraint exists
@@ -387,20 +387,20 @@ handoff_contract_registry:
         - {name: pattern, type: object, required: true}
         - {name: anti_patterns, type: array, required: true, validation: "min_length: 1"}
         - {name: applicability_boundaries, type: object, required: true}
-        # ROLE CONTEXT (optional — present only when invoked from a Role Card) # NEW 7.35.0
-        - name: role_context  # NEW 7.35.0
-          type: object  # NEW 7.35.0
-          required: false  # NEW 7.35.0
-          description: |  # NEW 7.35.0
-            Present only when the chain is invoked from a Role Card.  # NEW 7.35.0
-            Absent: Builder executes normally with no constraints.  # NEW 7.35.0
-            charter: role's mission statement (one sentence) — advisory; helps Builder align outputs with role mission.  # NEW 7.35.0
-            permissions: role's permissions object from Role Card — narrows Builder's tool access to role's tools_allow list.  # NEW 7.35.0
-            memory_scope: role's memory_scope object from Role Card — narrows Builder's write targets to role's write namespaces.  # NEW 7.35.0
-          fields:  # NEW 7.35.0
-            - {name: charter, type: string, required: false}  # NEW 7.35.0
-            - {name: permissions, type: object, required: false}  # NEW 7.35.0
-            - {name: memory_scope, type: object, required: false}  # NEW 7.35.0
+        # ROLE CONTEXT (optional — present only when invoked from a Role Card)
+        - name: role_context
+          type: object
+          required: false
+          description: |
+            Present only when the chain is invoked from a Role Card.
+            Absent: Builder executes normally with no constraints.
+            charter: role's mission statement (one sentence) — advisory; helps Builder align outputs with role mission.
+            permissions: role's permissions object from Role Card — narrows Builder's tool access to role's tools_allow list.
+            memory_scope: role's memory_scope object from Role Card — narrows Builder's write targets to role's write namespaces.
+          fields:
+            - {name: charter, type: string, required: false}
+            - {name: permissions, type: object, required: false}
+            - {name: memory_scope, type: object, required: false}
     fallback_path:
       type: retry_with_repair
       rationale: "Synthesizer requires anti-patterns; missing means analysis incomplete"
@@ -562,7 +562,7 @@ handoff_contract_registry:
            description: "Subset of: [test-runner, datastore-read-only, staging-http].
                          Empty array means deterministic-checks-only fallback.
                          Module 20 verifier_tool_tier_policy gates non-empty grants to HIGH tier."}
-    response_schema:                              # NEW field on contract entity — Module 04 v7.3.0
+    response_schema:
       fields:
         - {name: verdict, type: string, required: true, validation: "enum: [pass, fail]"}
         - {name: evidence_ref, type: pointer, required: true,
@@ -670,20 +670,20 @@ handoff_contract_registry:
         - {name: design_implications, type: array, required: true}
         - {name: decision_type_exercised, type: string, required: true,
            validation: "enum: [reckoning, evaluative_judgment, predictive_judgment, novel_judgment]"}
-        # ROLE CONTEXT (optional — present only when invoked from a Role Card) # NEW 7.35.0
-        - name: role_context  # NEW 7.35.0
-          type: object  # NEW 7.35.0
-          required: false  # NEW 7.35.0
-          description: |  # NEW 7.35.0
-            Present only when the chain is invoked from a Role Card.  # NEW 7.35.0
-            Absent: Strategist executes normally with no constraints.  # NEW 7.35.0
-            charter: role's mission statement (one sentence) — advisory; helps Strategist align outputs with role mission.  # NEW 7.35.0
-            permissions: role's permissions object from Role Card — narrows Strategist's tool access to role's tools_allow list.  # NEW 7.35.0
-            memory_scope: role's memory_scope object from Role Card — narrows Strategist's write targets to role's write namespaces.  # NEW 7.35.0
-          fields:  # NEW 7.35.0
-            - {name: charter, type: string, required: false}  # NEW 7.35.0
-            - {name: permissions, type: object, required: false}  # NEW 7.35.0
-            - {name: memory_scope, type: object, required: false}  # NEW 7.35.0
+        # ROLE CONTEXT (optional — present only when invoked from a Role Card)
+        - name: role_context
+          type: object
+          required: false
+          description: |
+            Present only when the chain is invoked from a Role Card.
+            Absent: Strategist executes normally with no constraints.
+            charter: role's mission statement (one sentence) — advisory; helps Strategist align outputs with role mission.
+            permissions: role's permissions object from Role Card — narrows Strategist's tool access to role's tools_allow list.
+            memory_scope: role's memory_scope object from Role Card — narrows Strategist's write targets to role's write namespaces.
+          fields:
+            - {name: charter, type: string, required: false}
+            - {name: permissions, type: object, required: false}
+            - {name: memory_scope, type: object, required: false}
     fallback_path:
       type: route_to_navigator
       rationale: "Missing required field indicates upstream Expert spec failure; Navigator clarifies with user"
@@ -866,7 +866,7 @@ handoff_contract_registry:
         failure_action: escalate_to_user
         failure_severity: Sev1
 
-  - id: hc-coordinator-to-builder  # NEW 7.35.0 — promoted from coordination_handoff_schema prose (6.6.1) to formal registry entry
+  - id: hc-coordinator-to-builder
     # Added 7.7.0 (knowledgeforge-core-cby.7). Formalizes the Coordinator→Builder handoff
     # that was previously described only as coordination_handoff_schema prose (6.6.1).
     # The coordination_handoff_schema section (below) remains as the canonical field
@@ -891,20 +891,20 @@ handoff_contract_registry:
         - {name: parallel_clusters, type: array, required: true}
         - {name: handoff_protocol, type: array, required: true}
         - {name: problem_to_solve, type: string, required: true}
-        # ROLE CONTEXT (optional — present only when invoked from a Role Card) # NEW 7.35.0
-        - name: role_context  # NEW 7.35.0
-          type: object  # NEW 7.35.0
-          required: false  # NEW 7.35.0
-          description: |  # NEW 7.35.0
-            Present only when the chain is invoked from a Role Card.  # NEW 7.35.0
-            Absent: Builder executes normally with no constraints.  # NEW 7.35.0
-            charter: role's mission statement (one sentence) — advisory; helps Builder align outputs with role mission.  # NEW 7.35.0
-            permissions: role's permissions object from Role Card — narrows Builder's tool access to role's tools_allow list.  # NEW 7.35.0
-            memory_scope: role's memory_scope object from Role Card — narrows Builder's write targets to role's write namespaces.  # NEW 7.35.0
-          fields:  # NEW 7.35.0
-            - {name: charter, type: string, required: false}  # NEW 7.35.0
-            - {name: permissions, type: object, required: false}  # NEW 7.35.0
-            - {name: memory_scope, type: object, required: false}  # NEW 7.35.0
+        # ROLE CONTEXT (optional — present only when invoked from a Role Card)
+        - name: role_context
+          type: object
+          required: false
+          description: |
+            Present only when the chain is invoked from a Role Card.
+            Absent: Builder executes normally with no constraints.
+            charter: role's mission statement (one sentence) — advisory; helps Builder align outputs with role mission.
+            permissions: role's permissions object from Role Card — narrows Builder's tool access to role's tools_allow list.
+            memory_scope: role's memory_scope object from Role Card — narrows Builder's write targets to role's write namespaces.
+          fields:
+            - {name: charter, type: string, required: false}
+            - {name: permissions, type: object, required: false}
+            - {name: memory_scope, type: object, required: false}
     fallback_path:
       type: retry_with_repair
       rationale: "Incomplete coordination analysis (missing graph fields) is correctable in single retry; Builder must not proceed without all required fields"
@@ -924,7 +924,7 @@ handoff_contract_registry:
         check_type: deterministic
         failure_action: retry_with_repair
         failure_severity: Sev2
-    builder_output_contract:  # NEW 7.8.0 (G21-9) — declares required fields in Builder's output after this handoff
+    builder_output_contract:
       description: |
         After receiving the Coordinator payload, Builder MUST produce an output that includes
         the following fields. These are validated by hc-builder-to-adversarial-critic

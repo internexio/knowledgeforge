@@ -12,13 +12,13 @@ but shape how every mode reasons, remembers, and bounds itself (M12–M31).
 
 | # | Module | Version | Purpose |
 |---|--------|---------|---------|
-| M00 | [Orchestrator](../modules/00_orchestrator.md) | 7.37.3 | Agent identity, decision classification, mode routing, mode chaining, adversarial verification |
+| M00 | [Orchestrator](../modules/00_orchestrator.md) | 7.38.0 | Agent identity, decision classification, mode routing, mode chaining, adversarial verification |
 | M01 | [Navigator](../modules/01_navigator.md) | 7.1.0 | Ambiguity detection and resolution — fires only on genuine ambiguity |
 | M02 | [Builder](../modules/02_builder.md) | 7.0.1 | Spec and implementation generation (PDIA method: Purpose → Design → Implementation → Assessment) |
 | M03 | [Coordination Patterns](../modules/03_coordination_patterns.md) | 7.9.0 | Multi-agent workflow design, Handoff Contract Registry (14 contracts, incl. hc-worker-to-grader), dual fingerprinting |
 | M04 | [Specification Templates](../modules/04_specification_templates.md) | 7.6.0 | Reusable spec formats, trigger disambiguators, upstream_invalidation field, kf-acceptance AC block |
 | M05 | [Expert Agent](../modules/05_expert_agent.md) | 7.4.0 | Deep analysis with adversarial depth (5 variants: regular / infra / ml-infra / era / research) |
-| M06 | [Quick Reference](../modules/06_quick_reference.md) | 7.4.1 | Routing table, signal guide, mode variants taxonomy, integration flows |
+| M06 | [Quick Reference](../modules/06_quick_reference.md) | 7.4.2 | Routing table, signal guide, mode variants taxonomy, integration flows |
 | M07 | [Critic Agent](../modules/07_critic_agent.md) | 7.9.0 | Review, validation, audit (4 variants: regular / linter / audit / adversarial); comms variant via COS MCP; grader variant (M30) |
 | M08 | [Synthesizer Agent](../modules/08_synthesizer_agent.md) | 6.8.0 | Pattern extraction, abstraction, anti-patterns; comms-domain emit |
 | M09 | [Debugger Agent](../modules/09_debugger_agent.md) | 7.0.2 | Hypothesis-driven root-cause diagnosis; requires >0.8 confidence before declaring root cause |
@@ -40,9 +40,9 @@ but shape how every mode reasons, remembers, and bounds itself (M12–M31).
 | M18 | [Salience Allocation](../modules/18_salience_allocation.md) | 7.1.0 | Multi-task attention weighting; inhibition-first framing (suppress before amplify) |
 | M19 | [Memory Architecture](../modules/19_memory_architecture.md) | 7.8.0 | Four-tier memory (Tier 0–3), routing index, routing decision log, attempt ledger, grader verdict ledger |
 | M20 | [Permission Model](../modules/20_permission_model.md) | 7.3.0 | Risk tiers (LOW / MEDIUM / HIGH), capability gates, verifier + accretion candidate tier policies, grader runner tier |
-| M21 | [Knowledge Accretion](../modules/21_knowledge_accretion.md) | 7.9.1 | Cross-session knowledge persistence: compile-query-enhance loop, native:true gate, KB linter |
+| M21 | [Knowledge Accretion](../modules/21_knowledge_accretion.md) | 7.9.2 | Cross-session knowledge persistence: compile-query-enhance loop, native:true gate, KB linter |
 | M22 | [Semantic Wiki Search](../modules/22_semantic_wiki_search.md) | 7.4.2 | Two-phase retrieval (metadata pre-filter + score fusion), MemPalace integration, grep fallback |
-| M23 | [Taxonomy Enforcement](../modules/23_taxonomy_enforcement.md) | 6.10.0 | Controlled vocabulary at write time: 15 domains, ~40 topics, ~55 approved tags |
+| M23 | [Taxonomy Enforcement](../modules/23_taxonomy_enforcement.md) | 6.10.1 | Controlled vocabulary at write time: 15 domains, ~40 topics, ~55 approved tags |
 | M24 | [Verbatim History Mining](../modules/24_verbatim_history_mining.md) | 6.6.0 | Tier 3 verbatim + MemPalace semantic retrieval; 96.6% R@5 (verbatim+semantic) |
 | M25 | [Entity Relationship Analysis](../modules/25_entity_relationship_analysis.md) | 7.1.0 | ERA post-routing pass: entity graph, cardinality, coupling; entity → path-glob resolver |
 | M26 | [KF-LOOP Substrate](../modules/26_kf_loop_substrate.md) | 1.2.1 | Iterative self-improvement loops — eight-stage orchestration primitive (cadence, gate, stratify, recall, reason, verify, act, observe); Wilson-CI gate; five loop instances |

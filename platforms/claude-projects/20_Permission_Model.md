@@ -97,7 +97,7 @@ risk_escalation:
     rule: "Adversarial verification finding escalates risk tier."
     trigger: Critic adversarial pass surfaces severity 2+ issue
     action: Escalate to HIGH regardless of original tier
-    schema_enforcement:  # NEW 7.2.0 — hardening gate upstream of escalation
+    schema_enforcement:
       ref: "Module 07 v7.8.0 §Required Fields by Severity"
       rule: |
         Severity escalation is only valid when the finding carries required schema fields.
@@ -117,7 +117,7 @@ risk_escalation:
     trigger: Accretion candidate targets a knowledge base that feeds customer-facing products (Science Advisor evidence tiers, COS claims, ODS scoring)
     action: Set to HIGH — bad knowledge in production bases propagates to customer output
 
-  verifier_tool_tier_policy:                     # NEW 7.1.0 — SPEC 1 cross-spec dep
+  verifier_tool_tier_policy:
     rule: "Separate-agent verifier (adversarial-critic) tool grants beyond Read/Glob/Grep are HIGH-tier and require explicit bind-side isolation."
     rationale: |
       A verifier that can run code on staging, query a datastore, or hit HTTP endpoints
@@ -143,7 +143,7 @@ risk_escalation:
       staging_http:
         tier: HIGH
         bind_side_requirement: "Network-isolated; explicit host allowlist; no production TLDs reachable"
-      grader_stage1_runner:                      # NEW 7.2.0 (Module 30 Completion Gate)
+      grader_stage1_runner:
         tier: HIGH
         bind_side_requirement: "Disposable container per command AC: checkout mounted read-only, ephemeral /work, unprivileged user, network none unless the registration opts into bridge (itself HIGH tier), CPU/memory/wall-clock limits. Grader runs as a separate Unix user on a separate host and holds no git push or deploy credentials."
         note: "Executes worker-authored code from the graded repo (command ACs, test_command). This is the deterministic runner, not the Stage 2 LLM, whose surface is Read/Grep/Glob only."
@@ -154,7 +154,7 @@ risk_escalation:
       - "grader_stage1_runner: the kf-grade runner refuses KF_GRADER_SANDBOX=subprocess outside KF_GRADER_TEST_MODE=1, so the HIGH-tier container requirement cannot be skipped in production"
     action: "Tool grant ∈ {test-runner, datastore-read-only, staging-http} → require HIGH-tier human confirmation on first session use; cache confirmation for session scope"
 
-  accretion_candidate_tier_policy:               # NEW 7.1.0 — SPEC 4 cross-spec dep
+  accretion_candidate_tier_policy:
     rule: "Accretion candidates derived from novel or predictive decisions inherit HIGH tier regardless of target scope."
     rationale: |
       Module 13 maps decision_type to base risk tier: novel → HIGH. An accretion candidate
@@ -319,7 +319,7 @@ capability_profiles:
     escalate: [novel_compliance_requirement, stack_conflict_unresolvable]
     restriction: "Cannot deploy configurations. Write access only to config output."
 
-  grader:                                        # NEW 7.2.0 (Module 30 Completion Gate)
+  grader:
     role: Independently grade a worker's submission after deterministic checks pass
     read: [registration_snapshot, fresh_checkout_at_head_sha, git_diff_base_to_head, stage1_results]
     write: nothing

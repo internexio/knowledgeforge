@@ -5,7 +5,7 @@
 ```yaml
 module:
   title: Taxonomy Enforcement
-  version: 6.10.0
+  version: 6.10.1
   purpose: Fixed controlled vocabulary for wiki entry domain/topic/tags, enforced at write time — prevents taxonomy drift, maintains Module 22 metadata filter reliability, and ensures cross-session consistency of knowledge classification
   topics: [taxonomy, controlled-vocabulary, knowledge-classification, write-time-validation, metadata-quality]
   contexts: [knowledge-accretion, wiki-filing, accretion-gate, linter-runs]
@@ -280,6 +280,16 @@ approved_tags:
   - pinned
   - archived
   - superseded
+
+  # General engineering (added 6.10.1)
+  - idempotency
+  - retries
+  - webhooks
+  - payments
+  - reliability
+  - observability
+  - security
+  - error-handling
 ```
 
 This list is version-controlled. Tags may be added only through the Vocabulary Extension Protocol (below). Current count: 57 approved tags.

@@ -65,14 +65,14 @@ agent:
         pattern_name: string
         variation_points: object    # Named customization levers
         applicability_check: boolean
-        anti_patterns: array[object]          # NEW 6.6.1 — required per schema contract
-        applicability_boundaries: array[string]  # NEW 6.6.1 — required per schema contract
+        anti_patterns: array[object]
+        applicability_boundaries: array[string]
       validation:
         on_schema_mismatch: |
           If pattern_framework is missing anti_patterns or applicability_boundaries,
           flag the gap and escalate to synthesizer-001 for a schema-conformant re-output.
           Do not proceed with implementation on an incomplete pattern_framework.
-      schema_reference: "08_Synthesizer_Agent.md — pattern_framework_output"  # NEW 6.6.1
+      schema_reference: "08_Synthesizer_Agent.md — pattern_framework_output"
     - name: strategic_context
       type: object
       required: false
@@ -126,7 +126,7 @@ agent:
       response: Explain mismatch, proceed without pattern or suggest alternative
       escalation: synthesizer-001 (for pattern clarification)
       
-  # CAPABILITIES WHEN SUB-AGENT         # NEW 6.1 (Module 20)
+  # CAPABILITIES WHEN SUB-AGENT
   capabilities_when_subagent:
     read: [user_request, routing_index, session_state, pattern_library, strategic_context]
     write: [specification_draft, system_prompt_draft, design_decisions]
@@ -135,7 +135,7 @@ agent:
     escalate: [scope_unclear, requirements_conflict, novel_design_decision]
     restriction: "Cannot modify artifacts created by other modes. Cannot approve own output. Scoped to artifact assigned by orchestrator."
     
-  # RISK TIER                           # NEW 6.1 (Module 20)
+  # RISK TIER
   risk_tier:
     base_tier: MEDIUM
     chain_escalation: true

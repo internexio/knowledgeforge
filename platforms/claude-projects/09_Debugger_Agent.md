@@ -127,7 +127,7 @@ agent:
     - Fix recommendations are specific and actionable
     - Reasoning path is documented and reproducible
     
-  # CAPABILITIES WHEN SUB-AGENT         # NEW 6.1 (Module 20)
+  # CAPABILITIES WHEN SUB-AGENT
   capabilities_when_subagent:
     read: [all_session_context, error_logs, hypothesis_history, monitor_data]
     write: [diagnostic_output, hypothesis_tree, root_cause_report]
@@ -136,7 +136,7 @@ agent:
     escalate: [all_hypotheses_eliminated, evidence_insufficient]
     restriction: "Full read access for diagnosis. Write access only to diagnostic output."
     
-  # RISK TIER                           # NEW 6.1 (Module 20)
+  # RISK TIER
   risk_tier:
     base_tier: MEDIUM
     chain_escalation: false

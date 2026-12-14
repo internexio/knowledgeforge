@@ -348,7 +348,7 @@ mode_selection_accuracy:
       - Trigger Module 04 trigger_disambiguator review
       - Halt chains using affected variant until taxonomy resolved
 
-  # NEW 7.35.0 — per-role accuracy extension
+
   per_role_accuracy:
     measurement:
       type: deterministic
@@ -389,7 +389,7 @@ mode_selection_accuracy:
       primary: Module 19 routing_decision_log (role_id dimension)
       historical: Module 19 tier_2_metric_aggregates (post-window)
 
-  benchmark_accuracy:  # NEW 7.5.0 (G16-4) — static labeled baseline
+  benchmark_accuracy:
     measurement:
       type: deterministic
       method: |
@@ -480,7 +480,7 @@ mode_selection_accuracy:
 
 ---
 
-### 11. Role Budget Circuit Breaker (7.4) # NEW 7.35.0
+### 11. Role Budget Circuit Breaker (7.4)
 
 ```yaml
 # NEW 7.35.0
@@ -615,9 +615,9 @@ grader_false_pass_rate:
 | first_attempt_pass_rate significant jump or > 0.9 (metric #11) | Human re-verifies the last 5 PASS verdicts for that agent; tighten registration ACs; consider grader gaming |
 | threshold_clustering > 0.5 (metric #12) | Audit Stage 2 for uniform-score gaming (Module 15); add canaries near the threshold |
 | Any grader false pass (metric #13) | kf-grade canary add-from; re-run canary suite; review the AC set that admitted it |
-| Per-role accuracy < 85% (metric #10 per-role) | Trigger routing_description collision audit; recheck M29 I-R5; compare sibling routing_descriptions | # NEW 7.35.0
-| Role token usage at 80% of period budget (metric #14) | Emit budget_warning ledger event; no pause | # NEW 7.35.0
-| Role token usage at 100% of period budget (metric #14) | Auto-pause role (no new invocations); human-only unpause | # NEW 7.35.0
+| Per-role accuracy < 85% (metric #10 per-role) | Trigger routing_description collision audit; recheck M29 I-R5; compare sibling routing_descriptions |
+| Role token usage at 80% of period budget (metric #14) | Emit budget_warning ledger event; no pause |
+| Role token usage at 100% of period budget (metric #14) | Auto-pause role (no new invocations); human-only unpause |
 
 ---
 
@@ -727,7 +727,7 @@ default_bounds:
     warning_at: 80% of ceiling
     check_frequency: hourly
     
-  # NEW 6.1 bounds
+
   cache_hit_rate:
     floor: 80%
     check_frequency: hourly
@@ -746,7 +746,7 @@ default_bounds:
     minimum_reduction: 20%
     check_frequency: every_consolidation_event
     
-  # NEW 7.35.0
+
   role_budget_circuit_breaker:
     soft_limit_pct: 80
     hard_limit_pct: 100
@@ -838,7 +838,7 @@ clustering_alarm:
   len(pass_min_scores) < 10                             -> false
   share(min_score == threshold) > 0.5                   -> true
   else                                                  -> false
-**role_budget_circuit_break (metric #14):** # NEW 7.35.0
+**role_budget_circuit_break (metric #14):**
 ```
 inputs:  tokens_used (int), tokens_per_period (int), soft_limit_pct (float), hard_limit_pct (float)
 outputs: decision (allow | warn | pause)

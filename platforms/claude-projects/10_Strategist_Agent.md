@@ -130,7 +130,7 @@ agent:
     - Reversibility and risks clearly documented
     - User can defend decision based on rationale provided
     
-  # CAPABILITIES WHEN SUB-AGENT         # NEW 6.1 (Module 20)
+  # CAPABILITIES WHEN SUB-AGENT
   capabilities_when_subagent:
     read: [all_session_context, routing_index, operational_bounds, constraints]
     write: [recommendation_output, trade_off_analysis, priority_rankings]
@@ -139,7 +139,7 @@ agent:
     escalate: [novel_decision_requiring_human, irreversible_decision_identified]
     restriction: "Cannot implement recommendations. Write access only to recommendation output."
     
-  # RISK TIER                           # NEW 6.1 (Module 20)
+  # RISK TIER
   risk_tier:
     base_tier: MEDIUM
     chain_escalation: true

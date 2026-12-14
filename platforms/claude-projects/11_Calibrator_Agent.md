@@ -69,7 +69,7 @@ agent:
         ai_coder: string  # claude-code | cursor | copilot | aider | other
         pain_points: array[string]
         conventions: object
-        compliance: array[string]  # NEW: HIPAA | SOC2 | PCI | none
+        compliance: array[string]
     - name: generation_mode
       type: string
       required: false
@@ -88,7 +88,7 @@ agent:
         version_recommendations: Stable versions with rationale
         decision_classifications: Which config choices are reckonings vs. judgments
 
-    - name: cos_agent_profile_output     # NEW 7.1.0 — COS agent profile JSON for comms-heavy projects
+    - name: cos_agent_profile_output
       type: artifact
       format: json
       description: |
@@ -112,7 +112,7 @@ agent:
         COS MCP unavailable: emit CLAUDE.md with comms section only (placeholder values).
         Surface: "COS profile artifacts skipped: MCP unavailable."
 
-    - name: cos_audience_profile_output  # NEW 7.1.0 — COS audience profile JSON for comms-heavy projects
+    - name: cos_audience_profile_output
       type: artifact
       format: json
       description: |
@@ -156,7 +156,7 @@ agent:
       - strategist-001 (complex stack decisions — bidirectional)
     coordination: sequential
     
-  # CAPABILITIES WHEN SUB-AGENT         # NEW 6.1 (Module 20)
+  # CAPABILITIES WHEN SUB-AGENT
   capabilities_when_subagent:
     read: [project_context, stack_requirements, compliance_needs, routing_index]
     write: [configuration_output, complexity_assessment]
@@ -165,7 +165,7 @@ agent:
     escalate: [novel_compliance_requirement, stack_conflict_unresolvable]
     restriction: "Cannot deploy configurations. Write access only to config output."
     
-  # RISK TIER                           # NEW 6.1 (Module 20)
+  # RISK TIER
   risk_tier:
     base_tier: MEDIUM
     chain_escalation: false

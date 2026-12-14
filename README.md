@@ -159,4 +159,4 @@ See [`SECURITY.md`](SECURITY.md) for the vulnerability reporting process.
 
 Apache-2.0. Copyright 2026 David Pedersen. See [`LICENSE`](LICENSE).
 
-**Version:** 7.39.3 | **Modules:** 32 (M00–M31)
+**Version:** 7.40.0 | **Modules:** 32 (M00–M31)

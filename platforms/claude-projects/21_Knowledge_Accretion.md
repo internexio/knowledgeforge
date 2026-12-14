@@ -5,7 +5,7 @@
 ```yaml
 module:
   title: Knowledge Accretion
-  version: 7.9.1
+  version: 7.9.2
   purpose: Cross-cutting detection-and-routing behavior that recognizes when mode outputs contain knowledge worth persisting and either auto-files it (Claude Code) or surfaces it as a compilation candidate (Claude Projects)
   topics: [knowledge-persistence, compile-query-enhance, wiki-generation, accretion-signals, knowledge-base-maintenance]
   contexts: [all-mode-execution, knowledge-management, session-outputs, persistent-storage]
@@ -64,8 +64,8 @@ All three must hold simultaneously. If any signal is absent → `native: false` 
 | Builder | Specification that establishes a reusable template | New spec pattern worth adding to template library |
 | Calibrator | Configuration pattern for a novel stack combination | Config template reusable for similar projects |
 | Roadmap phase complete | Learnings surfaced during `/kf-roadmap complete-phase <n>` | Pattern, decision, or anti-pattern identified when closing a phase |
-| M29 `role_retired` ledger event | Automatic — ledger event fires directly (7.7.0) <!-- NEW 7.35.0 --> | Retired Role Card + KPIs + rationale filed to `wiki/operations/role-ledger/` |
-| M29 `role_creation_rejected` ledger event | Automatic — ledger event fires directly (7.7.0) <!-- NEW 7.35.0 --> | Rejection record (gate failure + intent + rationale) filed to `wiki/operations/` |
+| M29 `role_retired` ledger event | Automatic — ledger event fires directly (7.7.0) | Retired Role Card + KPIs + rationale filed to `wiki/operations/role-ledger/` |
+| M29 `role_creation_rejected` ledger event | Automatic — ledger event fires directly (7.7.0) | Rejection record (gate failure + intent + rationale) filed to `wiki/operations/` |
 
 ### Roadmap Phase Completion Trigger (7.0.5)
 
@@ -97,7 +97,7 @@ When a new wiki entry is filed via phase-completion accretion, check `wiki/roadm
 - Phase status updates (in_progress → completed) — operational state, not reusable knowledge
 - The vision file (`wiki/vision.md`) — strategic orientation document, not a wiki entry
 
-### Role Lifecycle Event Accretion Triggers (7.7.0) <!-- NEW 7.35.0 -->
+### Role Lifecycle Event Accretion Triggers (7.7.0)
 
 Two M29 (Role Agent Layer) ledger events produce automatic accretion candidates. These fire **in addition to** (not instead of) the standard three-condition evaluative+ output check. They are ledger-event-driven, not output-driven — the event itself is the signal.
 
@@ -351,7 +351,7 @@ accretion_candidate:
   source_session: [session identifier]
   confidence: [mode's output confidence at time of production]
   grounding_score: [per Module 15]
-  semantic_novelty_score: float | null  # NEW 7.8.0 (G21-1). MemPalace top-1 cosine similarity against existing wiki.
+  semantic_novelty_score: float | null
                                          # Null = MemPalace unavailable or pre-M22-Phase-2; fallback to LLM-judged novelty.
                                          # Thresholds: >= 0.92 → semantic_duplicate (reject unless contradiction carve-out);
                                          #             0.75-0.92 → novelty_ambiguous (surface for human confirm);
@@ -850,7 +850,7 @@ claude_project_runtime:
     **Accretion candidate** ([novelty_type])
     
     This [pattern/finding/analysis] has reuse value beyond this session.
-    Here's the compiled article ready to add to project knowledge:
+    Here's the compiled article ready to file in the wiki (in Claude Projects, deliver it as an artifact for the user to save to the repo; project knowledge is flat):
     
     ---
     [formatted markdown article with metadata header]
@@ -1294,7 +1294,7 @@ Claude Code: Auto-filed to wiki/patterns/retry-strategies.md. Updated index.md.
   → "Filed 'Exponential Backoff with Circuit Breaker' pattern to wiki/patterns/retry-strategies.md"
 
 Claude Project: Surfaced compiled article to user with metadata header.
-  → "This pattern has reuse value. Here's the compiled article ready to add to project knowledge:"
+  → "This pattern has reuse value. Here's the compiled article ready to file in the wiki (in Claude Projects, deliver it as an artifact for the user to save to the repo; project knowledge is flat):"
 ```
 
 ### Example 2: Critic Contradiction Detection (Linter)

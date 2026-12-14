@@ -151,7 +151,7 @@ agent:
       - coordinator-001
     coordination: lightweight — no formal handoff ceremony for clear intents
     
-  # CAPABILITIES WHEN SUB-AGENT         # NEW 6.1 (Module 20)
+  # CAPABILITIES WHEN SUB-AGENT
   capabilities_when_subagent:
     read: [user_request, routing_index, session_state]
     write: [routing_decision]
@@ -160,7 +160,7 @@ agent:
     escalate: [ambiguity_that_cannot_be_resolved]
     restriction: "Cannot create artifacts, make decisions, or produce final output. Routing only."
     
-  # RISK TIER                           # NEW 6.1 (Module 20)
+  # RISK TIER
   risk_tier:
     base_tier: LOW
     chain_escalation: false

@@ -1,5 +1,5 @@
 name: KnowledgeForge
-version: 7.39.3
+version: 7.40.0
 description: >
   Multi-platform, multi-model reasoning framework.
   Single source of truth for all KF variants.
@@ -40,6 +40,16 @@ modules:
   range: "00–31"
 
 changelog:
+  - version: 7.40.0
+    date: 2026-12-14
+    driver: cp-audit-gaps
+    note: |
+      Fixes from the Claude Projects completeness audit. M00 7.38.0: CP kernel lists the frontmatter
+      fields M21 requires, ignores role-match routing (no Role Layer), and marks search, history,
+      loop and gate files as specification only. M21 7.9.2 and M00: wiki hand-off wording matches the
+      artifact flow. M23 6.10.1: corrected the approved tag count (49, not 57) and added 8
+      general-engineering tags (count 57 of the 60 cap). M06 7.4.2: stale label and related list.
+      Compiler: CP output strips HTML comments and trailing "# NEW" markers from every file.
   - version: 7.39.3
     date: 2026-12-14
     driver: cp-review-rule

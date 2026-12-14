@@ -79,7 +79,7 @@ agent:
           backward_compat:
             rule: "Outputs without this field default to evaluative_judgment (conservative — triggers auto-verify)."
             deprecation_timeline: KF 7.3.0 — field becomes hard-required, no default
-        # NEW 6.6.1 — Tags the actual reasoning depth Expert used, not the incoming request classification.
+
         # Orchestrator gates auto-verification on this field. Default: evaluative_judgment.
         # Set to reckoning only when Expert's output required no multi-step judgment
         # (e.g., "What port does PostgreSQL use?" routed through Expert context but answered directly).
@@ -122,7 +122,7 @@ agent:
     - Severity includes confidence metadata when calibration applied
     - decision_type_exercised is present on every output (reckoning suppresses auto-verify)
     
-  # CAPABILITIES WHEN SUB-AGENT         # NEW 6.1 (Module 20)
+  # CAPABILITIES WHEN SUB-AGENT
   capabilities_when_subagent:
     read: [artifact_under_analysis, domain_context, routing_index, session_state]
     write: [analysis_output, findings, adversarial_depth_results]
@@ -131,14 +131,14 @@ agent:
     escalate: [domain_outside_expertise, novel_pattern_encountered]
     restriction: "Cannot modify analyzed artifacts. Analysis output only."
     
-  # RISK TIER                           # NEW 6.1 (Module 20)
+  # RISK TIER
   risk_tier:
     base_tier: MEDIUM
     chain_escalation: false
     domain_escalation: none
     verification_required: false
 
-  # VARIANTS                            # NEW 7.2 (resolves ERA F1)
+  # VARIANTS
   # Formalizes the four Expert variants that previously shared the "Expert" mode
   # label, distinguished only by trigger phrase and chain context. Aggregate
   # "Expert accuracy" metrics conflated 4 distinct domain output types per mode.
@@ -180,7 +180,7 @@ agent:
       decision_type_typical: evaluative_judgment
       risk_tier: MEDIUM
 
-    - id: research                                          # NEW 7.3.0
+    - id: research
       purpose: >
         Grounded evidence retrieval — peer-reviewed source retrieval, snippet-level
         verification for numeric claims, composite grounding score per claim, and

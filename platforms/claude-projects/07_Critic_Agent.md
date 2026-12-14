@@ -128,7 +128,7 @@ agent:
     - Severity levels consistently applied
     - Review completed without requiring artifact context beyond what's provided
     
-  # CAPABILITIES WHEN SUB-AGENT         # NEW 6.1 (Module 20)
+  # CAPABILITIES WHEN SUB-AGENT
   capabilities_when_subagent:
     read: [artifact_under_review, routing_index, session_state, all_session_artifacts]
     write: [critique_output, severity_assessments, finding_reports]
@@ -137,14 +137,14 @@ agent:
     escalate: [severity_disagreement, insufficient_context_for_review]
     restriction: "Cannot modify the source artifact. Read-only access to artifact under review. Write access only to review output."
     
-  # RISK TIER                           # NEW 6.1 (Module 20)
+  # RISK TIER
   risk_tier:
     base_tier: MEDIUM
     chain_escalation: false
     domain_escalation: none
     verification_required: false  # Critic IS the verification agent
 
-  # VARIANTS                            # NEW 7.2 (resolves ERA F1)
+  # VARIANTS
   # Formalizes the four variants that previously shared the "Critic" mode label,
   # distinguished only by trigger phrase. Aggregate "Critic accuracy" metrics
   # were meaningless without variant disaggregation. See chain-log-01-tool-calling §F1.
@@ -202,7 +202,7 @@ agent:
       decision_type_typical: evaluative_judgment
       risk_tier: MEDIUM
 
-    # NEW 7.7.0 (Module 30 Completion Gate). Not routed by the orchestrator: the grader is launched by the
+
     # kf-grade runner on a separate host after a worker submission. It reuses the Adversarial Variant framing
     # ("this submission has at least one significant flaw; find it") and the Untrusted Input Boundary by
     # reference. EXCLUDED from Module 16 metric #10 mode_selection_accuracy because no routing event exists.
@@ -217,7 +217,7 @@ agent:
       typical_chain_position: standalone
       decision_type_typical: evaluative_judgment
       risk_tier: HIGH
-    # NEW 7.35.0 — role-linter variant
+
     - id: role-linter
       purpose: Deterministic invariant check of the active Role Card registry — no LLM judgment; boolean predicates over YAML fields only
       trigger_phrases: [validate role registry, role lint, check role cards, run role-doctor]
@@ -773,7 +773,7 @@ loop_exit_protocol:
   decision_type: evaluative
   locked: false  # May be revisited if escalation rate exceeds 30% of adversarial chains
 
-  circuit_breaker_exemption:         # NEW 7.0.4 — from CW loop-exit-protocol skill
+  circuit_breaker_exemption:
     exempt: true
     rationale: |
       The 3-failure circuit breaker counts hard failures (crash, timeout, empty output)
@@ -784,7 +784,7 @@ loop_exit_protocol:
       - Only a crash or empty output during revision counts as a circuit breaker failure
       - Persistent Sev 2+ findings after revision → escalate (not circuit break)
 
-  not_to_be_confused_with:           # NEW 7.0.2 — convergence loop distinction
+  not_to_be_confused_with:
     pattern: convergence_loop
     where: |
       Downstream KF-cc implementations may use multi-round convergence (e.g., Gas City Pattern #2 specifies max=2 rounds).
@@ -838,7 +838,7 @@ linter_protocol:
       - Check cross-references between entries
       - Flag references to entries that don't exist
 
-    module_promotion_thresholds:           # NEW 6.6.1 — module size gates (SPEC-7 / ERA finding F4)
+    module_promotion_thresholds:
       description: |
         Some modules contain domain adaptations that may grow large enough to warrant
         standalone extraction. Module 25 (Entity Relationship Analysis) has been promoted
@@ -1139,7 +1139,7 @@ Comms reviews are not auto-filed as accretion candidates. Exception: if the revi
 
 ---
 
-## Role-Linter Variant (7.35.0 — Role Registry Validation)  <!-- NEW 7.35.0 -->
+## Role-Linter Variant (7.35.0 — Role Registry Validation)
 
 The Critic gains a fifth operating mode: deterministic Role Card validation. This is distinct from all other variants — it performs no LLM judgment. Every check is a boolean predicate over YAML fields in the active role registry.
 
@@ -1161,7 +1161,7 @@ Activated when the user requests: "validate role registry", "role lint", "check 
 | Max findings | 15 | All failures reported — no cap |
 | Output | Critique with fixes | Lint report: pass/fail per card per invariant |
 
-### Protocol  <!-- NEW 7.35.0 -->
+### Protocol
 
 ```yaml
 role_linter_protocol:
@@ -1232,7 +1232,7 @@ role_linter_protocol:
       I-R7: Low       # pipeline bypass degrades audit trail; grandfathered cards are Warning
 ```
 
-### Pipeline Integration  <!-- NEW 7.35.0 -->
+### Pipeline Integration
 
 The role-linter is embedded in the §6 role generation pipeline:
 
@@ -1247,7 +1247,7 @@ The role-linter is embedded in the §6 role generation pipeline:
 
 I-R7 is not a gate in the pipeline (the pipeline itself is the compliant path). I-R7 fires only during standalone lint runs and maintenance sweeps, to catch cards that were subsequently hand-edited after promotion.
 
-### Accretion Behavior  <!-- NEW 7.35.0 -->
+### Accretion Behavior
 
 Role-linter runs are not auto-filed as accretion candidates. Exception: if a lint run surfaces a systematic failure pattern (e.g., three or more cards failing the same invariant in the same way), flag as `ACCRETION_CANDIDATE` with:
 - `novelty_type: diagnostic_pattern`
@@ -1412,8 +1412,8 @@ edge_case_templates:
 - `20_Permission_Model.md` — (6.1) Risk escalation when adversarial findings surface
 - `21_Knowledge_Accretion.md` — (6.2) Knowledge base linter variant; linter contradictions feed back as accretion candidates; (6.3) audit baselines as accretion candidates
 - **COS MCP** (`analyze_full_comms`) — (7.4) comms variant delegates to this tool for 7-framework communications analysis; available when COS MCP server is running
-- **Role Registry** (`wiki/registry/`) — (7.35.0) role-linter variant scans all active YAML files here; cards must be written through the §6 pipeline to pass I-R7  <!-- NEW 7.35.0 -->
-- `04_Specification_Templates.md` — (7.35.0) Module 04 trigger_disambiguator mechanics applied to role routing_description fields for I-R5 collision check  <!-- NEW 7.35.0 -->
+- **Role Registry** (`wiki/registry/`) — (7.35.0) role-linter variant scans all active YAML files here; cards must be written through the §6 pipeline to pass I-R7
+- `04_Specification_Templates.md` — (7.35.0) Module 04 trigger_disambiguator mechanics applied to role routing_description fields for I-R5 collision check
 
 ---
 

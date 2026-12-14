@@ -67,13 +67,13 @@ persistent_knowledge:
     - Tier 1 (routing index) may reference Tier 0 entries by path
     - Tier 0 entries do not reference Tier 1 (session-scoped state is transient)
 
-  # NEW 7.35.0 — Role Agent Layer namespaces (M29)
+
   # Two new subdirectories under wiki/ are reserved exclusively for M29 Role Agent
   # infrastructure. All other M19 behavior (accretion, quality gates, cc projection
   # rules) is unchanged — these namespaces extend Tier 0 without modifying existing
   # contents or access patterns.
 
-  tier_0_namespaces_m29:                 # NEW 7.35.0
+  tier_0_namespaces_m29:
 
     registry:
       path: "wiki/registry/"
@@ -274,7 +274,7 @@ Three cross-session audit logs live here. All follow the same shape: schema-vers
 
 ```yaml
 routing_decision_log:
-  schema_version: "1.2"                 # NEW 7.7.0 — added decision_type_structural_signals
+  schema_version: "1.2"
 
   trigger: "On every mode activation by orchestrator (including variant selection)"
 
@@ -311,7 +311,7 @@ routing_decision_log:
         # key for per-variant aggregation (Module 16 metric #10 per_variant tracking).
         # Consumers MUST compose the qualified ID at read time, not at write time.
 
-      - name: selected_role               # NEW 7.35.0
+      - name: selected_role
         type: string | null
         required: false                    # omitted on bare mode invocations
         # Present only when the orchestrator activated a Role Agent (M29).
@@ -341,7 +341,7 @@ routing_decision_log:
         validation:
           rule: "If re_routed is true, re_route_reason must be non-null"
 
-      - name: decision_type_structural_signals    # NEW 7.7.0 (v1.2) — G21-7 gate hardening
+      - name: decision_type_structural_signals
         type: object | null
         required: false                    # null when decision_type was not classified this turn
         schema:
@@ -409,7 +409,7 @@ routing_decision_log:
         re_route_reason_format: "critic_adversarial_finding: <finding_id>"
         severity_threshold: 2
 
-      - id: downstream_step_premise_invalidation                       # NEW 7.4.0
+      - id: downstream_step_premise_invalidation
         description: |
           A downstream chain step returns response.upstream_invalidation at Sev2 or Sev3
           (per Module 04 handoff_contract response_schema upstream_invalidation signal).
@@ -455,7 +455,7 @@ routing_decision_log:
   drift_detection:
     schema_version_check:
       rule: |
-        When a module reads routing_decision_log entries with schema_version != 1.2,  # NEW 7.7.0 (was 1.1)
+        When a module reads routing_decision_log entries with schema_version != 1.2,
         flag SCHEMA_DRIFT in Tier 2 state and surface at session end. Continue with
         best-effort field mapping.
 

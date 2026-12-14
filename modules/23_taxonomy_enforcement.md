@@ -5,7 +5,7 @@
 ```yaml
 module:
   title: Taxonomy Enforcement
-  version: 6.10.0
+  version: 6.10.1
   purpose: Fixed controlled vocabulary for wiki entry domain/topic/tags, enforced at write time — prevents taxonomy drift, maintains Module 22 metadata filter reliability, and ensures cross-session consistency of knowledge classification
   topics: [taxonomy, controlled-vocabulary, knowledge-classification, write-time-validation, metadata-quality]
   contexts: [knowledge-accretion, wiki-filing, accretion-gate, linter-runs]
@@ -13,6 +13,11 @@ module:
   related: [21_Knowledge_Accretion, 22_Semantic_Wiki_Search, 19_Memory_Architecture, 17_Temporal_Knowledge]
   added_in: "6.5"
   changelog:
+    6.10.1:
+      date: 2026-12-14
+      driver: cp-audit-gaps
+      changes:
+        - "Corrected the approved tag count (the lists held 49, not 57) and added 8 general-engineering tags: idempotency, retries, webhooks, payments, reliability, observability, security, error-handling. Count is now 57 of the 60 cap. Clarified the orchestration-topic note."
     6.10.0:
       date: 2026-06-21
       driver: knowledgeforge-core-cys
@@ -56,10 +61,9 @@ module:
           multi-stage-issue-workflow bucket: parallel-spec-parallel-critic
           -> parallel-workflow; split-by-blocking-axis -> task-decomposition.
           Orchestration topic count 4 -> 6 (added 3, removed 1 deprecated).
-        - The patterns-domain deprecated `orchestration` topic (line 118) is
-          a separate deprecation and remains; one entry (parallel-agent-
-          triage-backlog-reconciliation) still uses it. Out of sd3 scope —
-          may be handled by a future bead.
+        - The patterns-domain deprecated `orchestration` topic is a separate
+          deprecation; one entry (parallel-agent-triage-backlog-reconciliation)
+          still used it at this version. Resolved in 6.10.0.
         - Summary tables at end of doc updated for both domains.
         - Closes sd3 entirely (all 3 sub-tasks done — migrations in 6.8.0,
           compiler + orchestration in 6.9.0).
@@ -430,6 +434,16 @@ approved_tags:
   - pinned
   - archived
   - superseded
+
+  # General engineering (added 6.10.1)
+  - idempotency
+  - retries
+  - webhooks
+  - payments
+  - reliability
+  - observability
+  - security
+  - error-handling
 ```
 
 This list is version-controlled. Tags may be added only through the Vocabulary Extension Protocol (below). Current count: 57 approved tags.
@@ -688,7 +702,8 @@ latency, token-cost, throughput, benchmark,
 mcp, api, sidecar, vector-db,
 deployment, scheduling, packaging, filesystem, gpu, compute,
 empirical, theoretical, experimental, peer-reviewed,
-stable, volatile, pinned, archived, superseded
+stable, volatile, pinned, archived, superseded,
+idempotency, retries, webhooks, payments, reliability, observability, security, error-handling
 ```
 
 ## Validation Protocol (Gate 4a)
