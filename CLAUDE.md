@@ -2,7 +2,7 @@
 
 ## Role of This Repo
 
-This checkout (`~/Scripts/knowledgeforge`, remote `internexio/knowledgeforge`) holds the KnowledgeForge module specs, platform bindings, plans, wiki and the compiler. Merges to its `main` trigger CI that opens compile PRs into `knowledgeforge-cc` and `knowledgeforge-cp`. Variant repos (`knowledgeforge-cp`, `knowledgeforge-cc`, `knowledgeforge-cw`, `knowledgeforge-web`) derive from here.
+This checkout (`~/Scripts/knowledgeforge`, remote `internexio/knowledgeforge`) holds the KnowledgeForge module specs, platform bindings, plans, wiki and the compiler. Publishing to `knowledgeforge-cc` and `knowledgeforge-cp` is done by `scripts/publish-variants.sh` (see below). Variant repos (`knowledgeforge-cp`, `knowledgeforge-cc`, `knowledgeforge-cw`, `knowledgeforge-web`) derive from here.
 
 **`~/Scripts/knowledgeforge-core` is a separate repo** (remote `internexio/knowledgeforge-core`) with its own history, wiki and bindings, and the two have diverged: this repo's claude-code binding lacked Modules 27-29 that core's listed, and the hooks differ. Run `git remote -v` before assuming which one you are in.
 
@@ -240,22 +240,25 @@ See `IMPLEMENTATION_PLAN.md` for the full Phase 0–10 roadmap.
 
 **Current:** Phase 7 — Architectural changes (reaction engine, two-loop research, lazy dispatch).
 
-**How to update CC after editing a module:**
+**How to publish CC and CP after editing a module (one command, no stored secrets):**
 ```bash
-# 1. Edit modules/{NN}_*.md — update ## CC Skill / ## CC Doc / ## CC Agent sections
-# 2. Compile
-python3 compiler/kf-compile.py --target claude-code --output ~/Scripts/knowledgeforge-cc
-# 3. Commit CC
-cd ~/Scripts/knowledgeforge-cc && git add -A && git commit -m "chore: compiled from core" && git push
-# 4. Hooks: knowledgeforge-cc is authoritative for .claude/hooks/, and this repo's kf-route.py and
-#    kf-session-start.py are older (copying them over cc deletes 365 and 180 lines of newer code).
-#    This repo owns only kf-loop.py and kf_module_index.txt: scripts/deploy-hooks.sh and the
-#    sync-hooks-cc.yml workflow handle ONLY those. Never add another hook to either without diffing
-#    it against the cc copy first. Install everything else from the cc repo:
-cd ~/Scripts/knowledgeforge-cc && ./install.sh
-# then, only if kf-loop.py or kf_module_index.txt changed:
-cd ~/Scripts/knowledgeforge && ./scripts/deploy-hooks.sh
+# 1. Edit modules/{NN}_*.md, commit to main here.
+# 2. Compile both standalone builds and push them to knowledgeforge-cc / knowledgeforge-cp:
+scripts/publish-variants.sh --dry-run   # preview
+scripts/publish-variants.sh             # compile, commit, push
 ```
+The old GitHub Actions compile PRs were removed in the 2026-12-14 republish (they needed a stored
+cross-repo token). Claude: run this script yourself after any change to `modules/`,
+`platform-bindings/` or `hooks/kf_module_index.txt` lands on main, and report the result.
+Never push CC or CP by hand, and never run `bd dolt push` here: `.beads/` is local-only and must
+not be published (the old public repo leaked it that way).
+
+**Hooks:** `knowledgeforge-cc` is authoritative for `.claude/hooks/`. This repo's `kf-route.py` and
+`kf-session-start.py` are older (copying them over cc deletes 365 and 180 lines of newer code). This repo
+owns only `kf-loop.py` and `kf_module_index.txt`; `scripts/publish-variants.sh` copies only the latter.
+Never add another hook there without diffing it against the cc copy first. Install everything else
+from the cc repo: `cd ~/Scripts/knowledgeforge-cc && ./install.sh`. If `kf-loop.py` changed, also run `scripts/deploy-hooks.sh`.
+
 
 <!-- gitnexus:start -->
 # GitNexus — Code Intelligence
