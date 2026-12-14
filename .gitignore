@@ -1,0 +1,53 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# Runtime state (all .kf/ subdirs)
+.kf/
+
+# Secrets
+.env
+*.env.local
+
+# Editor
+.idea/
+.vscode/
+*.swp
+
+# Build outputs
+compiler/dist/
+compiler/__pycache__/
+
+# Local tooling artifacts (per-machine, not project content)
+.gitnexus
+/.claude/
+/AGENTS.md
+entities.json
+mempalace.yaml
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+*.db
+.beads-credential-key
+
+# Bead workflow state (per-machine triage artifacts)
+.bead-workflow/*
+!.bead-workflow/README.md
+load-map-claude-code.md
+load-map-claude-projects.md
+
+# Maintainer-local session watchdog (per-machine launchd/tmux tooling)
+scripts/happy-watchdog.sh
+
+# Beads issue tracker: maintainer-local, never published
+.beads/
+.beads.gate.lock

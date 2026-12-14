@@ -1,0 +1,1128 @@
+name: KnowledgeForge
+version: 7.37.1
+description: >
+  Multi-platform, multi-model reasoning framework.
+  Single source of truth for all KF variants.
+
+status: active
+phase: 6  # Compiler MVP
+
+variants:
+  knowledgeforge-cp:
+    role: Claude Projects variant
+    status: compiled
+    repo: https://github.com/internexio/knowledgeforge-cp
+    note: Compiled from core via kf-compile --target claude-projects
+  knowledgeforge-cc:
+    role: Claude Code variant
+    status: compiled
+    repo: https://github.com/internexio/knowledgeforge-cc
+    note: Compiled from core via kf-compile --target claude-code
+  knowledgeforge-cw:
+    role: Cowork variant
+    status: deprecated
+    repo: https://github.com/internexio/knowledgeforge-cw
+    note: |
+      DEPRECATED 2026-06-15. Export path removed (platform-bindings/cowork.yaml
+      deleted; kf-compile.py --target cowork removed from argparse choices).
+      The shared/leaky -CP↔-CC strip behaviour traced back to a generic
+      pre-target export path that originated when -CW was also a target —
+      removing -CW lets the export filter be per-target and fail-closed.
+      No new compiles will be produced for this variant; existing artifacts
+      in the -CW repo are frozen at their last-shipped state.
+  knowledgeforge-web:
+    role: Web agents variant
+    status: future
+    note: Does not exist yet — Phase 8
+
+modules:
+  count: 31
+  range: "00–30"
+
+changelog:
+  - version: 7.37.1
+    date: 2026-12-14
+    driver: public-release-readiness
+    note: |
+      Release-readiness fixes. No behavior change.
+      Module 00 7.25.2 and Module 22 7.4.2: reconciled the wiki-search status. Distributed
+      builds run M22 Phase 1; the Phase 2 wrapper (kf_wiki_search.py) and the kf-route.py
+      wiki injection run in the maintainer environment and are not shipped. M00 no longer says
+      "Phase 2 (Deferred)", which contradicted M22 7.4.x.
+      Claude Projects binding: 30_Completion_Gate.md is now shipped to CP (M00, M03, M07, M16,
+      M19 and M20 all reference it; it was a dangling reference in the CP build).
+      kf.yaml module count corrected (27 -> 31, range 00-26 -> 00-30).
+      Integrations: cos defaults to enabled: false (comms variants are compiled out of the
+      default build). Docs: COS add-on marked as not in the default build; unverified trial
+      claim removed.
+  - version: 7.37.0
+    date: 2026-11-11
+    driver: knowledgeforge-core-j2c
+    note: |
+      Completion Gate (independent grader agent). New Module 30_Completion_Gate (1.0.0).
+      Module 03 7.7.0 (Contract F hc-worker-to-grader, registry now 14), Module 04 7.5.0
+      (kf-acceptance AC block template), Module 06 7.4.0 (Completion Gate quick reference),
+      Module 07 7.7.0 (variants[] id: grader, comparison column), Module 16 7.4.0 (metrics
+      11-13: first_attempt_pass_rate, threshold_clustering, grader_false_pass_rate),
+      Module 19 7.6.0 (grader_verdict_ledger v1.0), Module 20 7.2.0 (grader_stage1_runner
+      HIGH tier, grader capability profile), Module 00 7.25.1 (Module Reference row, identity
+      strings). Reference implementation in tools/kf-grader/. Design: docs/recommendations/
+      grader-agent-rec-2026-11-07.md. Enablement on a grader host is a runbook (INSTALL.md),
+      not part of this release.
+  - version: 7.36.1
+    date: 2026-08-15
+    driver: knowledgeforge-core-acu
+    note: |
+      Module 22 (Semantic Wiki Search) bumped to v7.4.1. Added Phase 2 success
+      criteria section (R@10 target, off-domain noise threshold, injection hit rate,
+      wrapper latency, fallback engagement, false-negative monitoring). Closes
+      knowledgeforge-core-acu.
+  - version: 7.36.0
+    date: 2026-08-14
+    driver: knowledgeforge-core-orchestrator-m26-awareness
+    note: |
+      Module 00 (Orchestrator) bumped to v7.25.0. M00 was at v7.24.0 and predated M26;
+      module reference table, related list, and identity strings all updated:
+      - Module reference table: M26 row added (KF_Loop_Substrate, v1.2.0, full descriptor).
+      - Module reference table: M19 row updated to v7.5.0 (attempt_ledger addition).
+      - Related list: 26_KF_Loop_Substrate added.
+      - Identity strings: "7.24.0 orchestrator" → "7.25.0 orchestrator" (lines 311, 871).
+      All platforms recompiled to pick up M00 changes.
+
+  - version: 7.35.0
+    date: 2026-08-13
+    driver: knowledgeforge-core-hvj knowledgeforge-core-knw knowledgeforge-core-7x5 knowledgeforge-core-r7y
+    note: |
+      Loop catalog complete. Four remaining KF-LOOP instantiation specs written to
+      specs/kf-loops/. Module 26 bumped to 1.2.0; loop catalog entries promoted from
+      DEFINED to BUILT with spec cross-references.
+
+      kf-loop-adversarial-yield: gate on per-mode in-range binary series (Wilson-CI);
+      canary rotation enforced; low-traffic DIAGNOSE advisory trigger added.
+
+      kf-loop-kb-health: contradiction class requires topic-cluster pairwise input;
+      canary namespace exclusion enforced; n_trials_minimum=5 gate guard added.
+
+      kf-loop-pattern-extraction: inverted Wilson-CI saturation gate; two-pass stratify
+      for derived failure_signature labels; zero-iteration PROMOTE guard added.
+
+      kf-loop-cos-grounding: adaptive gate_window for sparse two-axis strata (15 strata
+      possible); claim_archive_review_gate requires human confirmation before archiving
+      production content; degraded mode (Claude Projects, no Asta) documented.
+
+  - version: 7.34.0
+    date: 2026-08-12
+    driver: knowledgeforge-core-31l
+    note: |
+      Added Module 26 (KF-LOOP Substrate v1.0.1). Formalizes iterative self-improvement
+      loops as a named orchestration primitive with shared substrate. Two invariants: I1
+      (evidence stratification via deterministic GROUP BY) and I2 (cross-iteration
+      attempt ledger with exclusion constraint). Five loops cataloged; one reference
+      instance (mode-selection self-calibration). DECISION-1 (ledger location) open.
+      Module 14 bumped to 6.7.0 (iteration_scope block added to Check 1).
+      Post-adversarial-critic fixes: gate branching semantics explicit (Sev 2);
+      accretion candidate taxonomy fields added (Sev 2).
+      DECISION-1 resolved: attempt_ledger placed in Module 19 (Option a).
+      Module 19 bumped to 7.5.0; Module 26 bumped to 1.1.0.
+
+  - version: 7.33.0
+    date: 2026-08-09
+    driver: knowledgeforge-core-public-release-phase7
+    note: |
+      OSS hygiene files for public release.
+
+      LICENSE: Apache-2.0, copyright 2026 David Pedersen (R16).
+
+      SECURITY.md: Vulnerability disclosure via security@internexio.com (R10).
+        Scoped to prompt framework security surface (no production infrastructure).
+
+      CONTRIBUTING.md: Module edit conventions, versioning rules, PR requirements.
+        References CLAUDE.md, check-identity-drift.py, verify-deterministic-build.sh.
+
+      CODE_OF_CONDUCT.md: Professional conduct standards.
+        Enforcement contact: security@internexio.com.
+
+      README.md rewrite: Updated 7.27.0 -> 7.33.0. Removed internal "What's New"
+        sections (7.25.0 COS artifact emission, 7.27.0 mid-chain premise invalidation).
+        Removed internal implementation phases table. Removed COS emit template refs
+        from directory listing. Fixed Compile Maps section (was linking to relative
+        paths that don't exist in core; replaced with knowledgeforge-cc/cp variant repo
+        links). Added "Compiling from Core" section with flag override example.
+        Removed references to load-map-*.md relative links. All remaining module and
+        mode content is generic and public-safe.
+
+  - version: 7.32.0
+    date: 2026-08-09
+    driver: knowledgeforge-core-public-release-phase6a
+    note: |
+      History scrub pipeline — manifest, rehearsal, and index cleanup.
+
+      scripts/scrub-manifest.yaml (new): Canonical scrub spec for public release.
+        GATE decisions recorded: R10=security@internexio.com,
+        R13=github@internexio.com→github@internexio.com, R16=David Pedersen.
+        7 replace_text rules: home directory paths, author email in content,
+        your-orchestra-host.example.com endpoint, source_session values, project name refs.
+        14 remove_paths: scripts/happy-watchdog.sh, 3 COS diagnostics,
+        1 ads retrospective, 1 mac-mini launchd, 2 sem-tools/client wiki entries,
+        6 patterns with non-separable internals, 1 release worklog.
+
+      Rehearsal (git-filter-repo on fresh --no-local clone):
+        14/14 paths removed from all commits ✓
+        5/6 content patterns → 0 hits ✓ (6th = expected meta-refs in worklog)
+        All author commits → github@internexio.com ✓
+
+      wiki/index.md: 13 dangling entries removed (pointing to removed wiki files).
+        Entries for: 2 headless-chrome patterns, variant-axes, pareto-pass,
+        google-ads-customer-id, pin-tests, mac-mini-launchd, sem-tools-google-ads,
+        3 COS diagnostics, 1 ads retrospective, adsense-anti-pattern.
+
+      docs/planning/2026-08-09_public-release-worklog.md: Phase 6A section added;
+        file itself added to scrub-manifest remove_paths (contains internal project
+        name refs as meta-documentation of what was scrubbed).
+
+  - version: 7.31.0
+    date: 2026-08-09
+    driver: knowledgeforge-core-public-release-phase5
+    note: |
+      Platform bindings + dist matrix for public release.
+
+      platform-bindings/vscode.yaml: Fixed 2 internal refs — "AllOfUs" dev-key
+      extension and 'dev-api-keys' provider ID replaced with generic VS Code
+      SecretStorage recommendation.
+
+      New deferred binding stubs (contract surface defined, compiler deferred):
+        platform-bindings/generic.yaml  — single-file consolidated export
+        platform-bindings/cursor.yaml   — Cursor .cursor/rules/*.mdc format
+        platform-bindings/chatgpt.yaml  — OpenAI Custom GPT (instructions + knowledge)
+        platform-bindings/gemini.yaml   — Gemini API / AI Studio Gems (two sub-targets)
+
+      docs/dist-matrix.md (new): Platform capability matrix and module coverage
+      table across all 9 bindings (claude-code, claude-projects, vscode,
+      plugin-bundle, codex, cursor, chatgpt, gemini, generic). Includes output
+      file counts, binding status legend, and "Adding a New Platform" guide.
+
+  - version: 7.30.0
+    date: 2026-08-09
+    driver: knowledgeforge-core-public-release-phase4
+    note: |
+      Hooks curation + plugin-bundle genericize for public release.
+
+      scripts/deploy-hooks.sh: kf-stats.py added to SHIP list (was present in
+      hooks/ but not deployed). All 8 hooks now shipped: kf-route.py,
+      kf_module_index.txt, kf-stop-validator.py, kf-precompact.py,
+      kf-postcompact.py, kf-edit-nudge.py, kf-session-start.py, kf-stats.py.
+
+      platform-bindings/plugin-bundle.yaml: Genericized internexio-specific
+      references per Phase 0 scrub-manifest disposition:
+        - Purpose comment: removed consumer repo name list; genericized to
+          "consumer repos" language
+        - mcp_connectors.cos-mcp.fallback_message: removed hardcoded path
+          example (~/Scripts/[project]); genericized to COS_DEV_ROOT description
+        - mcp_connectors.cos-mcp.targets: [consumer-specific list] -> []
+          with comment instructing operators to populate at install time
+        - deduplication_inventory.duplicated_in: both entries genericized
+          to [] with operator-instruction comment
+
+  - version: 7.29.0
+    date: 2026-08-09
+    driver: knowledgeforge-core-public-release-phase3
+    note: |
+      COS genericize — conditional block wrapping for public release.
+
+      M07 (Critic) 7.5.0 -> 7.6.0: Communications (comms) variant sections in
+      CC Skill Variants and CC Agent wrapped in <!-- kf:if cos --> / <!-- kf:endif -->.
+      When binding flag 'cos: false' (new public default), COS MCP integration
+      blocks are stripped from the compiled critic skill and agent files.
+
+      M08 (Synthesizer) 6.7.1 -> 6.8.0: Comms-domain detect/emit blocks in
+      CC Skill Quality Gate, CC Skill Variants, CC Agent Step 8, CC Agent Quality
+      Gate wrapped in <!-- kf:if cos --> / <!-- kf:endif -->. Public builds strip
+      all COS template emit logic from synthesizer output.
+
+      M11 (Calibrator) 7.1.1 -> 7.2.0: Comms-heavy detection and COS profile
+      emit blocks in CC Skill Step 3.5, CC Skill Output Format (genericized),
+      CC Skill Quality Gates, CC Skill Variants, CC Agent Step 3.5, CC Agent
+      Quality Gate wrapped in <!-- kf:if cos --> / <!-- kf:endif -->. Public
+      builds strip COS profile artifact emit logic from calibrator output.
+
+      platform-bindings/claude-code.yaml: Added 'cos: false' to flags section
+      alongside existing 'telemetry: false'. Both flags now documented in binding.
+
+      kf.yaml: Variants section SSH URLs (git@github.com:internexio/...) replaced
+      with HTTPS form (https://github.com/internexio/...).
+
+  - version: 7.28.0
+    date: 2026-08-09
+    driver: knowledgeforge-core-public-release-phase2
+    note: |
+      Telemetry flag — conditional block wrapping for public release.
+
+      M00 (Orchestrator) 7.23.0 -> 7.24.0: Per-Turn Mode Telemetry section in
+      ## CC Rules wrapped in <!-- kf:if telemetry --> / <!-- kf:endif -->. When
+      binding flag 'telemetry: false' (new default in claude-code.yaml), the
+      telemetry directive is stripped from the compiled kf-meta.md. Internal
+      builds pass --set telemetry=true to include it.
+
+      claude-code.yaml: Added 'flags:' section with 'telemetry: false' as the
+      public default. The compiler's Phase 1 conditional block support now has
+      its first live use.
+
+  - version: 7.27.0
+    date: 2026-08-09
+    driver: knowledgeforge-core-e49
+    note: |
+      Mid-chain premise invalidation — deterministic re-entry when a downstream
+      chain step signals that a prior step's premise has been invalidated.
+
+      M00 (Orchestrator) 7.22.0 -> 7.23.0: Added mid-chain re-entry rule to Mode
+      Chaining Behavior (STATIC ZONE). Predicate: response.upstream_invalidation
+      non-null AND severity IN [Sev2, Sev3] -> halt chain, re-enter at
+      invalidated_step_id. Sev1 = log and continue. Repeated invalidation of the
+      same step escalates to user. Circuit breaker exemption added (re-entry is
+      correction, not failure). CP COMPILE-OUTWARD DELTA required.
+
+      M03 (Coordination Patterns) 7.5.0 -> 7.6.0: Added response_schema to
+      hc-strategist-to-builder with upstream_invalidation worked example. Three
+      canonical ui-checks added to validation_checks. Registry count unchanged (13).
+
+      M04 (Specification Templates) 7.3.0 -> 7.4.0: Added upstream_invalidation
+      optional field to handoff_contract template (between response_schema and
+      fallback_path). Added ui-check-1/2/3 to validation_checks block. Added
+      KF 7.4 field summary table.
+
+      M19 (Memory Architecture) 7.3.1 -> 7.4.0: Added 4th canonical
+      re_routing_trigger: downstream_step_premise_invalidation (severity_threshold: 2).
+      Format: "upstream_invalidation: invalidated_step_id=<id> evidence_ref=<ref>".
+
+      New wiki entry: orchestration/2026-08-09_kf-governance-over-async-transport.md
+      Maps AgentRadio (Coral AI Labs, arXiv 2026) six open problems to KF modules.
+
+  - version: 7.26.0
+    date: 2026-07-08
+    driver: knowledgeforge-core-f8z
+    note: |
+      Integration opt-in/out system (kf-integrations.yaml).
+
+      New: kf-integrations.yaml — canonical template declaring 7 integrations:
+        mempalace, cos, asta, beads, gitnexus, gemini_routing, orchestra.
+        Each has enabled flag, description, fallback, binary/MCP prefix fields.
+        Opt-out model (all enabled by default; set enabled: false to disable).
+        Install: cp kf-integrations.yaml ~/.claude/kf-integrations.yaml
+
+      New hook utility: ~/.claude/hooks/kf_integrations.py
+        is_enabled(name) — fail-open: True if config missing or parse error
+        get_config(name, key) — read per-integration config values
+        resolve_python_path() — finds python3.11/python3 for mempalace hooks
+        resolve_br_path() — finds br binary with config override support
+        Stdlib-only parser (no PyYAML dependency)
+
+      Hook updates (integration guards + hardcoded path fixes):
+        mempalace-wiki-mine.py: guard (is_enabled("mempalace") → exit 0);
+          PYTHON resolved via resolve_python_path() not hardcoded
+        kf-route.py: guard (is_enabled("gemini_routing") → exit 0 in main())
+        kf_wiki_search.py: guard (_MEMPALACE_INTEGRATION_ENABLED flag);
+          skips tool_search import when mempalace disabled
+        taskmaster-priority-awareness.py: guard (is_enabled("beads") → return 0)
+        settings.json: br prime replaced with br-prime-safe.sh wrapper (×2)
+
+      New: ~/.claude/hooks/br-prime-safe.sh — graceful br prime wrapper:
+        Reads kf-integrations.yaml beads.enabled; skips if disabled.
+        Resolves br via config override → PATH → ~/.local/bin/br.
+        Exits 0 on any failure (FileNotFoundError, non-zero exit, not found).
+
+      Module 08 (Synthesizer) 6.7.0 → 6.7.1: spec clarifications
+        "COS MCP unavailable" = any mcp__cos-mcp__* tool error, not only disabled
+        Detection signals (4) run regardless of COS MCP availability
+
+      Module 11 (Calibrator) 7.1.0 → 7.1.1: spec clarifications
+        "COS MCP unavailable" = any mcp__cos-mcp__* tool error, not only disabled
+        Detection signals (5) run regardless of COS MCP availability
+
+  - version: 7.25.0
+    date: 2026-07-08
+    driver: knowledgeforge-core-90h knowledgeforge-core-4r6
+    note: |
+      Module 08 (Synthesizer) 6.6.1 → 6.7.0: comms-domain detection + COS template emit.
+        Phase 4.5 added: evaluates 4 signals (topic, KF domain, source example types,
+        pattern nature). Emit trigger: ≥1 signal AND ≥2 examples AND confidence ≥ 0.6.
+        New output: cos_template_output (COS template JSON via templates/cos-template-emit.jinja2).
+        COS MCP unavailable fallback: wiki-only emit + surface note. CC Skill/Agent
+        quality gates updated.
+
+      Module 11 (Calibrator) 7.0.0 → 7.1.0: comms-heavy project detection + COS profile emit.
+        5-signal detection (explicit domain, directories, file patterns, package.json deps,
+        no-primary-code); threshold 2+. New outputs: cos_agent_profile_output +
+        cos_audience_profile_output (via templates/cos-agent-profile.json.jinja +
+        cos-audience-profile.json.jinja). Adds CLAUDE.md comms section embedding
+        style_label, strengths, blind_spots, audience elm_route. COS MCP unavailable
+        fallback: CLAUDE.md-only with placeholder section. Quality checklist updated.
+
+      New template files (templates/ dir):
+        cos-template-emit.jinja2   — Synthesizer → COS template JSON
+        cos-agent-profile.json.jinja  — Calibrator → COS agent profile
+        cos-audience-profile.json.jinja — Calibrator → COS audience profile
+
+      Schema references: specs/cos-template-schema.md, specs/cos-profile-schemas.md
+
+      ERRATUM 2026-08-09: The "6.6.1 -> 6.7.0" version notation for M08 is incorrect.
+        The module file canonical version is 7.0.0. The kf.yaml 7.25.0 and 7.26.0
+        entries tracked an intermediate session-level notation rather than the
+        module's own version: field. Module file version: field is authoritative.
+        The 7.26.0 note "6.7.0 -> 6.7.1" inherits this error.
+
+  - version: 7.24.0
+    date: 2026-07-07
+    driver: knowledgeforge-core-xaq
+    note: |
+      Module 07 (Critic) 7.3.0 → 7.4.0: added Communications (comms) variant.
+
+      When the artifact-under-review is a communications piece (marketing/sales
+      copy, email, ad, blog draft, social post, press release), Critic now
+      delegates to COS MCP analyze_full_comms for 7-framework analysis and wraps
+      the results in standard Critic severity-ranked presentation.
+
+      Detection: explicit user labels OR implicit structure (headline+CTA,
+      persuasive register, audience targeting). Graceful degradation to native
+      Critic when COS MCP is unavailable.
+
+      Changes: agent spec variants[], main-body comms section, comparison table,
+      CC Skill Variants, CC Agent Communications Variant section, Related Modules,
+      Section-Load Map.
+
+  - version: 7.23.0
+    date: 2026-07-07
+    driver: knowledgeforge-core-acu
+    note: |
+      Module 22 Phase 2 activated — semantic wiki search with metadata filter,
+      score fusion, and orchestrator context injection.
+
+      Trigger #1 fired: wiki > 100 entries AND infrastructure query returned
+      2/5 off-domain results in top-5.
+
+      Module 22 (7.3.1 → 7.4.0):
+        - Wing-derivation defect fixed in mempalace-wiki-mine.py:
+          find_wiki_root() now derives per-subdomain wings.
+          mempalace.yaml markers added to all 11 wiki subdirectories.
+        - kf_wiki_search.py created at ~/.claude/hooks/: two-phase retrieval
+          wrapper (metadata pre-filter + score fusion).
+          Weights: 0.65 cosine + 0.20 importance + 0.15 recency.
+        - kf-route.py extended: keyword-based domain inference + top-3 wiki
+          results injected as [Wiki context — M22 §2] block in updatedPrompt.
+        - Phase 2 (Deferred) heading renamed to Phase 2 Design Reference.
+        - Implementation Status table updated with 3 new Phase 2 rows.
+
+      Closes knowledgeforge-core-acu.
+
+  - version: 7.22.1
+    date: 2026-07-06
+    driver: knowledgeforge-core-oxp
+    note: |
+      Compiler fix (kf-compile.py:inject_toc) — TOC injection assumed line 1 was
+      the <!-- Generated by kf-compile --> comment; since 5981a7e (frontmatter-first
+      agents skip that comment), line 1 became the opening --- and the "agent
+      branch" of inject_toc silently failed to fire. Fallback path then produced
+      "---\n\n{toc}\n\n---\n{frontmatter+body}" — an empty first frontmatter block
+      followed by the real frontmatter as body, which the Claude Code agent loader
+      rejects. All 12 KF agents were invisible to `claude --agent <mode>` since
+      2026-07-02 11:19, breaking [project] iteration_loop stage_1_critic.
+
+      Fix: inject_toc now detects frontmatter-first content directly (startswith
+      "---\n") and injects TOC after the closing ---, keeping --- on line 1.
+      Header-first path (doc/skill) unchanged.
+
+      In-file source trace restored via Option D: add_compile_header now
+      injects the <!-- Generated by kf-compile ... --> comment AFTER the
+      closing --- for frontmatter-first files (rather than on line 1, which
+      would violate 5981a7e's loader constraint). inject_toc detects the
+      trace and keeps it adjacent to frontmatter, TOC follows. Human ergonomics
+      restored; manifest remains machine-authoritative.
+
+  - version: 7.22.0
+    date: 2026-07-02
+    driver: kf-remediation-2026-07-02
+    note: |
+      Audit remediation batch — six findings from 2026-07-02 Claude Projects
+      review of Module 00 (uploaded at 7.9.0 against core 7.21.0).
+
+      M00 (7.9.0 → 7.22.0): version reconciled; Always-On Behavioral Patches
+      and Per-Turn Mode Telemetry embedded in STATIC ZONE (previously stripped
+      from CP compiled output); research deployment note added; M03/M05/M16
+      Module Reference rows updated.
+
+      M16 (7.2.0 → 7.3.0): expert.research added to per_variant tracking
+      (was misattributed to expert.regular). 9 variants total.
+
+      M03 (7.4.0 → 7.5.0): Handoff Contract Registry expanded 10 → 13.
+      New: hc-expert-to-strategist (Contract C), hc-expert-research-to-expert-regular
+      (Contract D), hc-expert-research-to-builder (Contract E).
+
+      M05 (7.3.0 → 7.4.0): degraded_mode accretion boundary note + deployment
+      note for MCP-unavailable environments.
+
+      M21 (7.4.0 → 7.5.0): at_threshold_degraded clause in grounding_gate —
+      degraded output at exactly 0.6 now explicitly caveat+no-auto-file.
+
+      README: version badge updated; Setup section (26-file list, clean-reupload
+      rule, MCP note, M25 note); Mode Triggers table (all modes including Expert,
+      Coordinator, research, infra, ERA variants).
+
+  - version: 7.21.0
+    date: 2026-07-01
+    driver: knowledgeforge-core-b3g
+    note: |
+      Module 24 6.5.1 → 6.6.0 and Module 19 7.3.0 → 7.3.1 — reconcile MemPalace
+      actual tool surface with Tier 3 retrieval spec.
+
+      Phase 1 / Phase 2 split applied to M24 Retrieval Protocol (main body + CC Doc)
+      and M19 Tier 3 cross-refs: access_pattern, search_protocol, CC Doc description.
+      search_memories(filters={…}) was aspirational; actual signature is
+      mempalace_search(query, limit?, wing?, room?) — no filter params at Phase 1.
+      Phase 2 (domain/topic/date_range/importance_min client-side post-filter) deferred
+      until knowledgeforge-core-acu ships (M22 Phase 2 prerequisite).
+      Flow diagram, anti-pattern table, and Tier 3 relationship section all updated.
+      Closes knowledgeforge-core-b3g.
+
+  - version: 7.20.0
+    date: 2026-07-01
+    driver: knowledgeforge-core-gkf
+    note: |
+      Module 19 7.2.1 → 7.3.0 — place .claude/rules/ and auto-memory in tier model.
+
+      .claude/rules/ is a compiled Tier 0 projection (not a new tier); trigger field
+      from M21 activation_profile governs which compilation target is used.
+      auto-memory is harness-managed scratch below Tier 1, not KF-managed.
+      Added full tier_stack YAML + comparison table to M19 main body and CC Doc.
+      Closes knowledgeforge-core-gkf.
+
+  - version: 7.19.0
+    date: 2026-06-30
+    driver: knowledgeforge-core-och
+    note: |
+      Activate native:true gate clause in Module 21 Knowledge Accretion (7.3.0 → 7.4.0).
+
+      Previously inert (v1 deferred-activation). Now active via three-signal content
+      classifier: (a) general-advice shape, (b) no failure anchor, (c) no tool/path
+      specificity — all three required. Conservative conjunction keeps expected
+      suppression rate low (<5%). Human override always wins.
+
+      Adds suppression-event review to linter health check (step 7) and
+      native_suppression_tracking block to calibration section (quarterly probe
+      procedure, false-negative threshold). CC Doc sections updated to match.
+
+      Closes knowledgeforge-core-och.
+
+  - version: 7.18.0
+    date: 2026-06-29
+    driver: knowledgeforge-core-rgs
+    note: |
+      Per-turn marker compliance tightening — closes 76.6% → 100% gap
+      measured on τ²-bench telecom (kf-bench-95k, June 22).
+
+      Two additions to Module 00 §Per-Turn Mode Telemetry placement rule:
+      Case 2 "response length does not exempt" + Case 3 "marker debt rule"
+      (k tool-only turns = k debts; next text turn needs k+1 markers).
+      Short-action-turn example added.
+
+      Module 00 (7.7.0 → 7.8.0). Closes knowledgeforge-core-rgs.
+
+  - version: 7.17.1
+    date: 2026-06-29
+    driver: knowledgeforge-core-x8j
+    note: |
+      kf-compile bug fix — leading <!-- Generated by kf-compile --> comment
+      broke Claude Code agent loader.
+
+      Compiler unconditionally prepended the HTML comment sentinel before all
+      output content. When content begins with YAML frontmatter (---), this
+      pushed --- to line 2, causing the Claude Code agent loader to silently
+      skip the file. All 11 KF agents failed to load; [project]
+      iteration_loop was dark for 3 consecutive nights (2026-06-27/28/29).
+
+      Fix: add_compile_header() now returns content unchanged when it starts
+      with ---. Source attribution lives in .kf-compile-manifest.json.
+      CP bundle stamp insertion updated to be frontmatter-aware (inserts after
+      closing --- rather than on line 2).
+      install.sh cleanup pass strips legacy leading comments from existing
+      installed agent files.
+
+      No module spec change. Compiler-only patch.
+
+  - version: 7.17.0
+    date: 2026-06-21
+    driver: knowledgeforge-core-rgs
+    note: |
+      Per-Turn Mode Telemetry — extended for tool-calling / agentic contexts.
+
+      τ²-bench Phase-1 probes (Mac Mini, ~/Mini/kf-bench) exposed a structural
+      gap: ~20% of mode-active turns were untagged because the directive's
+      "LAST line of every response" phrasing assumed every assistant turn ends
+      in text. In LiteLLM-driven tool-orchestration loops, most turns end in
+      a tool_use content block — there is no "last line" to attach the marker
+      to. A single n=1 KF cell on 2026-06-21 14:39 solved its task in 49.7s
+      with reward=1.0 but emitted ZERO markers.
+
+      Placement rule rewritten as three cases — text-only, text+tool-call,
+      and tool-only — with explicit tool-turn protocol. Tool-only turns use
+      a deferred-marker carry-forward: the prior turn's mode/decision is
+      PREPENDED to the next text-bearing turn as its first line, in the
+      standard KF-MODE format. Both markers are parseable by the existing
+      regex; no parser change required for the format itself.
+
+      Reframed marker stakes — "A missing marker is a data-loss event
+      equivalent to dropping a required field in a JSON response" — to move
+      compliance from goodwill to structural correctness under tool-load.
+
+      Module 00 (7.6.0 → 7.7.0). Per-turn coverage measurement (counting
+      multiple markers per text block, attributing across tool orchestration)
+      is a separate kf-bench harness change tracked in that repo.
+
+  - version: 7.16.0
+    date: 2026-06-21
+    driver: knowledgeforge-core-cys
+    note: |
+      M23 vocab cleanup — removed patterns-domain deprecated `orchestration`
+      topic (deprecated in 6.6.0). Migrated 4 entries that still used it:
+      2 stayed in patterns (validation), 1 to orchestration/queue-pattern,
+      1 to performance/cache. Symmetric with 6.9.0 which removed the
+      orchestration-domain self-topic.
+
+      Module 23 (6.9.0 -> 6.10.0). Both deprecated `orchestration` topics
+      now resolved.
+
+  - version: 7.15.0
+    date: 2026-06-20
+    driver: knowledgeforge-core-sd3
+    note: |
+      M23 vocab expansion — compiler + orchestration sub-tasks of sd3.
+
+      Compiler domain: added bootstrap-divergence + multi-repo-pipeline.
+      Re-topicked 2 entries off ci-cd and issue-tracking.
+
+      Orchestration domain: added queue-pattern + parallel-workflow +
+      task-decomposition (minimum-3 set per operator). Removed deprecated
+      self-referential orchestration topic; migrated 2 entries to
+      queue-pattern. Split 2 further entries out of generic
+      multi-stage-issue-workflow bucket.
+
+      Module 23 (6.8.0 -> 6.9.0). Closes sd3 entirely.
+
+  - version: 7.14.0
+    date: 2026-06-20
+    driver: knowledgeforge-core-sd3
+    note: |
+      M23 vocab extension — added schema-evolution topic to migrations domain.
+      Migrated the one existing migrations entry off the self-referential
+      migrations -> migrations topic. Same anti-pattern as the deprecated
+      orchestration self-topic; this resolves it for migrations.
+
+      Module 23 (6.7.1 -> 6.8.0). Minor bump — vocab extension is protocol
+      extension per project versioning rules.
+
+      Partial close of sd3 (migrations sub-task). Compiler + orchestration
+      sub-tasks still open — they need operator decisions on re-topic vs
+      re-domain (compiler) and minimum-vs-full new topic set (orchestration).
+
+  - version: 7.13.0
+    date: 2026-06-20
+    driver: knowledgeforge-core-5lj
+    note: |
+      Per-Turn Mode Telemetry — KF agent emits a single-line HTML-comment marker
+      as the LAST line of every response recording mode and decision classification:
+
+        <!-- KF-MODE: <mode> | DECISION: <class> | ADVERSARIAL: <0|1> -->
+
+      Reckonings emit "KF-MODE: reckoning" — first-class value, not absence.
+      Marker is observability-only; explicitly forbids any tuning of mode selection,
+      decision classification, response content, or budget.
+
+      Module 00 (7.5.0 → 7.6.0):
+        - Added Per-Turn Mode Telemetry section to CC Rules (compiles to
+          ~/.claude/rules/kf-meta.md). Specifies format, placement contract
+          (LAST line of response; FINAL ANSWER comes first if present, then
+          blank line, then marker), and what the directive does NOT change.
+        - Identity string + title bumped 7.5.0 → 7.6.0 (auto-enforced by
+          scripts/check-identity-drift.py pre-commit hook landed in -3kk).
+
+      kf-bench consumer side tracked separately — orchestra art_dc14c0cc
+      pushed to mini-claude to file a kf-bench bead for parse_modes.py +
+      aggregator updates once this design lands.
+
+  - version: 7.12.1
+    date: 2026-06-20
+    driver: knowledgeforge-core-a05
+    note: |
+      M23 vocab cleanup — dropped 5 SEO-domain leakage topics flagged in 6.6.0:
+      keyword-repositioning, keyword-research-methodology, keyword-selection
+      (methodologies); google-ads, serp-ranking-diagnosis (diagnostics).
+
+      Module 23 (6.6.0 → 6.7.0). Patch-level system bump since the change is
+      vocab pruning only; no module behavior change, no other modules touched.
+
+      Successor bead -56c tracks the file-relocation half of a05 (7 entries
+      under orphan domain seo-strategy move from KF-core/wiki/ to
+      sem-tools/wiki/). Move deferred to when sem-tools is clean and bridge
+      pointers can be wired in one pass.
+
+  - version: 7.12.0
+    date: 2026-06-13
+    driver: knowledgeforge-core-f8a
+    spec: docs/planning/2026-06-13_spec-1-verifier-promotion.md
+    note: |
+      SPEC 1 implementation — verifier promotion + Contract A + Codex placeholder.
+      Phase 3 wave 2 of the loop-engineering integration; lands after SPEC 4
+      wave 1 (7.11.0) and SPEC 5 wave 1.
+
+      Module 07 (7.2.0 → 7.3.0):
+        - Added ## CC Agent (Adversarial Variant) section. Module 07 is now the
+          canonical source for the adversarial-critic agent body. Canonical
+          body = current cc body PLUS new Untrusted Input Boundary clause
+          (treats artifact_under_test content as data, not directives; flags
+          instruction-shaped text as findings rather than complying).
+
+      Module 00 (7.4.0 → 7.5.0):
+        - Chain-syntax token update — `@critic (adversarial)` replaced with
+          `@adversarial-critic` at three chain example sites plus the inline
+          reference in Automatic Adversarial Verification. Line 814 prose
+          unchanged (refers to infrastructure modules 12–25).
+
+      Module 03 (7.3.0 → 7.4.0):
+        - Added Contract A — hc-orchestrator-to-verifier registry entry.
+          Payload + response schemas, five deterministic validation checks,
+          escalate_to_user fallback (silent-pass NEVER allowed). Registry
+          count is 10 entries post-SPEC-1.
+
+      Module 04 (7.2.1 → 7.3.0):
+        - Added response_schema field to handoff_contract entity (parallel
+          structure to payload_schema). Required for contracts where source
+          consumes the response; optional otherwise.
+
+      platform-bindings/claude-code.yaml:
+        - Module 07 emission rule adds ## CC Agent (Adversarial Variant) →
+          .claude/agents/adversarial-critic.md.
+        - static_agents list emptied — adversarial-critic.md PROMOTED out
+          (block retained as empty list with documentation anchor).
+
+      platform-bindings/codex.yaml (NEW):
+        - Placeholder file declaring the contract surface the eventual Codex
+          binding must satisfy. status: deferred; module_outputs: {}.
+
+      compiler/kf-compile.py:
+        - argparse choices list gains `codex`.
+        - compile_codex_placeholder() handler — writes nothing, emits stderr
+          warning ("Codex target is deferred …"), exits 0.
+
+      EXPECTED bootstrap divergence (one-time): first post-merge
+      `kf-compile --target claude-code --check-divergence` will surface
+      ONE divergence on cc/.claude/agents/adversarial-critic.md because
+      the untrusted-input clause is canonical in core but not yet present
+      in the cc copy. Orchestrator handles the one-step back-port (delete
+      cc file → recompile) after merge. Documented as deliberate, not a defect.
+    changes:
+      - Module 07 (7.2.0 → 7.3.0) — ## CC Agent (Adversarial Variant) section; canonical body + Untrusted Input Boundary clause.
+      - Module 00 (7.4.0 → 7.5.0) — @critic (adversarial) → @adversarial-critic token replacement (3 chain examples + 1 prose reference).
+      - Module 03 (7.3.0 → 7.4.0) — Contract A hc-orchestrator-to-verifier registry entry (count 9 → 10).
+      - Module 04 (7.2.1 → 7.3.0) — response_schema field added to handoff_contract entity.
+      - platform-bindings/claude-code.yaml — module 07 adversarial-critic agent emission; static_agents emptied (block retained).
+      - platform-bindings/codex.yaml (NEW) — deferred placeholder with contract_surface and bind_when conditions.
+      - compiler/kf-compile.py — codex target added (argparse + compile_codex_placeholder dispatch with stderr warning).
+
+  - version: 7.11.0
+    date: 2026-06-13
+    driver: knowledgeforge-core-f8a
+    spec: docs/planning/2026-06-13_spec-4-accretion-vetting-gate.md
+    note: |
+      SPEC 4 implementation — accretion vetting gate + Contract B + librarian
+      promotion. Phase 3 wave 1 of the loop-engineering integration; SPEC 1 and
+      SPEC 5 land in subsequent waves.
+
+      Module 21 (7.2.0 → 7.3.0):
+        - step_3d_provenance_gate inserted between step_3c_profile_cross_validate
+          and step_4a_taxonomy_gate. Consumes Contract B provenance; cross-cutting
+          + novel/predictive without verifier_signoff or human_review_signal in
+          signals[] surfaces for human review. Project + novel/predictive surfaces
+          regardless. Reckoning/evaluative paths unchanged.
+        - accretion_candidate schema gains provenance sub-object (loop_id, run_id,
+          decision_tag, source_mode, signals[]); top-level source_mode moves into
+          provenance. Accessor shim + grandfather rule (created < 2026-07-01) +
+          90-day sunset cover the transition.
+        - ## CC Agent (Knowledge Librarian) section added. Module 21 is now
+          canonical source for the librarian agent; cc copy becomes compile-output.
+
+      Module 03 (7.2.0 → 7.3.0):
+        - Handoff Contract Registry gains hc-runtime-to-accretion-gate (Contract B);
+          count is 9 entries post-SPEC-4 (SPEC 1 brings it to 10 in wave 2).
+
+      platform-bindings/claude-code.yaml:
+        - Module 21 emission rule adds ## CC Agent (Knowledge Librarian) →
+          .claude/agents/knowledge-librarian.md.
+        - static_agents loses knowledge-librarian.md entry (adversarial-critic
+          remains for SPEC 1).
+
+      Cross-spec note: kf.yaml 7.10.0 entry referenced SPEC 4 path because Module 20
+      v7.1.0 prep landed in that bump. 7.11.0 is the implementation bump; SPEC 5
+      worktree may also bump kf.yaml — orchestrator should renumber on merge if so.
+    changes:
+      - Module 21 (7.2.0 → 7.3.0) — step_3d_provenance_gate, provenance schema, librarian CC section.
+      - Module 03 (7.2.0 → 7.3.0) — Contract B hc-runtime-to-accretion-gate registry entry (count 8 → 9).
+      - platform-bindings/claude-code.yaml — module 21 librarian agent emission; static_agents librarian entry removed.
+
+  - version: 7.10.0
+    date: 2026-06-13
+    driver: knowledgeforge-core-f8a
+    spec: docs/planning/2026-06-13_spec-1-verifier-promotion.md + docs/planning/2026-06-13_spec-4-accretion-vetting-gate.md
+    note: |
+      Phase 3-prep PR for loop-engineering integration: Module 20 gains two new
+      sub-policies — verifier_tool_tier_policy (SPEC 1 cross-spec dep) and
+      accretion_candidate_tier_policy (SPEC 4 cross-spec dep). Lands ahead of
+      the three locked specs so SPEC 1 and SPEC 4 don't reference a Module 20
+      surface that doesn't exist.
+
+      verifier_tool_tier_policy gates separate-agent verifier tool grants
+      (test-runner, datastore-read-only, staging-http) by HIGH tier with
+      explicit [project]-side sandbox requirements. Cross-references Module 07
+      ## CC Agent (Adversarial Variant) untrusted-input clause from SPEC 1.
+
+      accretion_candidate_tier_policy gates novel/predictive-derived accretion
+      candidates at HIGH tier regardless of target scope. Annotation tags do
+      not satisfy HIGH-tier confirmation. Interacts with existing
+      accretion_escalation: both can fire on the same candidate (origin
+      decision type AND target kb).
+
+      Module 20 bumped 7.0.1 → 7.1.0 (minor — additive rules).
+
+  - version: 7.9.0
+    date: 2026-06-12
+    driver: knowledgeforge-core-8zt
+    spec: docs/planning/2026-06-12_module-21-linter-violation-counter-spec.md
+    note: |
+      M21 Knowledge Base Linter gains a violation-event counter for hook
+      graduation. Unblocks the Phase 2 cc_hooks emitter (currently inert
+      at v1 because no graduation mechanism existed).
+
+      Storage in .kf/linter/ (already gitignored via .kf/ pattern). Event
+      log + JSON snapshot hybrid. Snapshot is the contract surface for
+      cc_hooks emitter consumption; event log is operational state with
+      no external contract.
+
+      cc_hooks emitter now gates emission on a three-check pass:
+      snapshot freshness (rejects stale snapshots older than window_days),
+      numeric re-derivation (recomputes eligibility from stored counts —
+      catches snapshot tampering), source_rule existence.
+
+      linter_check.kind restricted at v1 to stateless artifact patterns.
+      Session-event-ordering patterns deferred to a follow-up bead that
+      will specify either canonical session log format or PostToolUse hook
+      approach.
+
+      Adversarial-critic pass surfaced 5 findings (1 CRITICAL), all
+      absorbed before gate.
+    changes:
+      - Module 21 (7.1.4 → 7.2.0) — Knowledge Base Linter event counter, dotfile-exclusion scan rule, graduation candidates output section. Existing wiki/.linter_offset moved to .kf/linter/offset.
+      - knowledgeforge-core-8zt closed (P3 → CLOSED).
+  - version: 7.8.0
+    date: 2026-06-12
+    driver: knowledgeforge-core-8gp
+    spec: docs/planning/2026-06-12_module-25-entity-path-glob-resolver-spec.md
+    note: |
+      M25 entity → path-glob resolver. Closes the <1% path_bound bottleneck
+      from Phase 1 (y4b Section 4).
+
+      Adds entity_paths to ERA output, populated by a GitNexus-primary +
+      session-cached-grep-fallback resolver. M21 step_2c reads entity_paths
+      into activation_profile.path_globs; step_3c handles the
+      ERA-globs-on-global-scope case via downgrade (not rejection) to keep
+      the resolver visible.
+
+      Adversarial-critic pass surfaced 5 findings, all absorbed. Key fixes
+      in revision: step_3c interaction protocol (downgrade vs reject),
+      deterministic glob comparison function (literal-char prefix +
+      lex tiebreak), repo-scoped grep cache key, resolver_source demoted
+      to diagnostic metadata, M25 version read empirically (7.0.3 → 7.1.0).
+    changes:
+      - Module 25 (7.0.3 → 7.1.0) — entity_paths field, glob derivation rules, comparison function, resolver shape.
+      - Module 21 (7.1.3 → 7.1.4) — step_2c entity_paths lookup, step_3c ERA-globs-on-global-scope downgrade rule, path_globs_meta sidecar field.
+      - knowledgeforge-core-8gp closed (P3 → CLOSED).
+  - version: 7.7.1
+    date: 2026-06-12
+    driver: knowledgeforge-core-3ym
+    note: |
+      M21 step_5_file path formula corrected. Was {wiki_root}/{domain}/{topic}.md
+      (one file per topic) — actual wiki uses {wiki_root}/{domain}/{YYYY-MM-DD}_{slug}.md
+      (one file per entry). Pre-existing M21 bug surfaced by e0x Critic
+      finding [5]. Spec was the stale party; 218 wiki entries already followed
+      the corrected formula. Spec-vs-reality alignment; no behavior change.
+    changes:
+      - Module 21 (7.1.2 → 7.1.3) — step_5_file path formula + slug derivation + collision suffixing rules.
+      - knowledgeforge-core-3ym closed (P3 → CLOSED).
+  - version: 7.7.0
+    date: 2026-06-11
+    driver: knowledgeforge-core-ev4
+    note: |
+      M00 — 4 always-on behavioral patches borrowed from Karpathy-inspired skills.
+
+      Adds an "Always-On Behavioral Patches" section to M00's CC Rules
+      (compiled to ~/.claude/rules/kf-meta.md). Four principles:
+        1. Think Before Coding — state assumptions, surface interpretations, push back
+        2. Simplicity First — minimum code, no speculative features
+        3. Surgical Changes — touch only what's required
+        4. Goal-Driven Execution — define success criteria, verify
+
+      Rationale — KF's selective-activation philosophy leaves many turns
+      mode-less. The 2026-06-10 session had 3 Critic-caught bugs that
+      Karpathy principles would have prevented in the original Builder
+      pass (Phase 1 version-bump optimism, Phase 2 non-idempotent merge,
+      e0x speculative topic enumeration). Each Critic spawn costs ~100K
+      tokens; the 300 always-loaded tokens pay for themselves on the
+      first prevention.
+
+      Patches Claude's weakness (over-engineering, scope creep, missing
+      assumptions) — does not violate the KF meta-principle since these
+      are weakness-patches, not strength-scaffolding.
+
+      Source: multica-ai/andrej-karpathy-skills (CLAUDE.md).
+    changes:
+      - Module 00 (7.3.0 → 7.4.0) — Always-On Behavioral Patches section in CC Rules.
+      - knowledgeforge-core-ev4 closed (P3 → CLOSED).
+  - version: 7.6.0
+    date: 2026-06-10
+    driver: knowledgeforge-core-e0x
+    spec: docs/planning/2026-06-10_module-23-vocabulary-drift-reconciliation-spec.md
+    note: |
+      Module 23 vocabulary drift reconciliation — Option C (hybrid expand
+      + grandfather).
+
+      Adds 5 new domains (methodologies, diagnostics, orchestration,
+      migrations, compiler) covering 51% of wiki entries previously in
+      directories absent from v6.5.x vocab. Topic lists are empirical
+      baselines from on-disk frontmatter (55 topics observed), not
+      speculative.
+
+      Grandfathering policy: entries created before 2026-06-10 exempt
+      from domain/topic field requirement. Creation timestamp resolves
+      via created: → git first-commit → file mtime. Forgery resistance
+      via M21 linter MEDIUM finding on ±1 day created vs git divergence.
+
+      patterns/orchestration topic DEPRECATED (collision with new
+      orchestration domain). Lazy migration on next touch.
+
+      Extension event counting interpretation locked: one bead = one
+      protocol invocation = one event. v6.x budget consumed 1/5.
+
+      Phase 0 probe (empirical):
+        - 218 wiki entries total
+        - 111 (51%) in drift dirs
+        - 95 (44%) lack domain/topic schema (grandfathered)
+        - 55 unique topics observed across drift dirs
+
+      Adversarial-critic pass surfaced 6 findings, all absorbed before
+      gate. See revision history at top of spec.
+
+      Follow-up beads filed (not blocking impl):
+        - y64 (P3) — cc librarian agent update
+        - 3ym (P3) — M21:527 file-layout reconciliation (pre-existing)
+        - 96p (P4) — bulk migration of grandfathered entries
+        - a05 (P4) — topic pruning + sparse domain expansion
+        - 01q (P4) — comma-separated topic reconciliation
+    changes:
+      - Module 23 (6.5.2 → 6.6.0) — 5 new domains, ~55 new topics, Grandfathering section, patterns/orchestration deprecation.
+      - Module 21 (7.1.1 → 7.1.2) — Gate 4a grandfather pre-check, linter schema-completeness rule, linter backdating-detection rule.
+      - knowledgeforge-core-e0x closed (P3 → CLOSED).
+  - version: 7.5.0
+    date: 2026-06-10
+    driver: knowledgeforge-core-261
+    spec: docs/planning/2026-06-10_cc-rules-and-hook-emitter-spec.md
+    note: |
+      Phase 2 — cc rules emitter + settings.kf.json hook fragment emitter.
+
+      Adds two new compile-time emitters to the claude-code target:
+        - cc_rules: per-module YAML frontmatter cc_rules entries are
+          compiled into .claude/rules/kf/*.md with `paths:` frontmatter.
+          Orphan cleanup on each compile removes pre-existing files not
+          in the current manifest.
+        - cc_settings_fragment: per-module cc_hooks entries aggregate
+          into a `kf_hooks` parallel key in .claude/settings.kf.json,
+          which cc/install.sh shallow-merges into .claude/settings.json
+          via the sidecar manifest at .claude/.kf-install-manifest.json.
+
+      Ownership-rule resolution (Option B fragment-merge): cc keeps
+      ownership of .claude/hooks/ scripts and the base settings.json.
+      The compiler owns only settings.kf.json. Hook scripts and hook
+      entries are different artifacts.
+
+      Idempotency contract (subdir partition):
+        .claude/rules/kf/         — compile-time partition (orphan-cleaned each compile)
+        .claude/rules/kf-runtime/ — runtime partition (M21 accretion loop; step_5b)
+
+      Deferred-activation at v1: no module ships cc_hooks entries at v1,
+      so emit_settings_fragment OMITS the file entirely (does not emit `{}`).
+      First production cc_hooks entries land after the linter violation
+      counter ships (bead knowledgeforge-core-8zt).
+
+      Test fixture: tests/fixtures/cc_hooks_smoke_module.md exercises the
+      pipeline with one synthetic cc_hooks entry.
+
+      M21 7.1.0 → 7.1.1 (added step_5b_emit_path_gated_rule for runtime emit).
+      Platform binding claude-code.yaml 7.0 → 7.1.
+    changes:
+      - compiler/kf-compile.py — added parse_module_metadata, emit_cc_rules_for_module, cleanup_orphan_rules, collect_cc_hooks_entry, emit_settings_fragment. Wired into compile_claude_code.
+      - platform-bindings/claude-code.yaml — bumped to 7.1; added cc_rules and cc_settings_fragment under special_outputs; documented ownership split for settings.json.
+      - modules/21_knowledge_accretion.md — bumped 7.1.0 → 7.1.1; added step_5b_emit_path_gated_rule to claude_code_runtime.filing.
+      - tests/fixtures/cc_hooks_smoke_module.md — synthetic test fixture for emitter validation.
+      - knowledgeforge-core-261 closed (P2 → CLOSED).
+  - version: 7.4.0
+    date: 2026-06-10
+    driver: knowledgeforge-core-poz
+    spec: docs/planning/2026-06-10_module-21-activation-profile-spec.md
+    note: |
+      Module 21 Phase 1 — activation_profile on accretion candidate metadata.
+
+      Adds activation_profile block (trigger, decidability, miss_cost, native,
+      path_globs) to the accretion_candidate schema. Adds native:true as a third
+      gate clause alongside novelty + reuse value. v1 ships native in
+      deferred-activation mode (default false, no auto-emission) so the gate
+      envelope is unchanged for existing modes.
+
+      Adds step_2c_activation_profile (assignment) and step_3c_profile_cross_validate
+      (scope cross-cut) to the claude_code_runtime filing protocol. Profile is
+      substrate-agnostic; downstream dispatchers consume it (Module 22, future
+      cc rules/hook emitters per Phase 2 spec 5fd).
+
+      Backwards-compatibility: existing modes do not auto-emit native:true; no
+      behavioral change to v7.3.x gate yield.
+
+      Phase 2 (cc rules + hook emitters, spec at docs/planning/2026-06-10_cc-rules-and-hook-emitter-spec.md)
+      is queued; impl bead is knowledgeforge-core-261.
+    changes:
+      - Module 21 (7.0.6 → 7.1.0) — activation_profile schema added to candidate metadata; three-condition gate; step_2c + step_3c added to filing protocol; CC Doc patches in parallel.
+      - knowledgeforge-core-poz closed (P2 → CLOSED).
+  - version: 7.3.1
+    date: 2026-05-25
+    driver: knowledgeforge-core-rk4
+    note: |
+      Module 22 Phase 1 hook implementation landed + empirical threshold recalibration.
+
+      During rk4 implementation, empirical probing against the live MemPalace collection
+      (2415 drawers) revealed that exact-content queries cap at ~0.889 cosine similarity
+      due to MemPalace's chunked drawer storage. The spec'd threshold of 0.9 was
+      empirically unreachable — Phase 1 at 0.9 would have shipped as a no-op.
+
+      Builder calibration call: threshold recalibrated to 0.85 (below 0.889 with margin;
+      far above novel-content noise ceiling at ~-0.04). M22 v7.3.0 → v7.3.1. Hook code
+      shipped at the calibrated value. End-to-end test confirmed the dup-check fires on
+      a known wiki entry.
+
+      The calibration finding was filed to wiki/diagnostics/ as a reusable pattern
+      (Threshold-vs-empirical calibration gap in similarity-based systems).
+    changes:
+      - Module 22 (7.3.1) — threshold recalibrated 0.9 → 0.85 across spec text + code blocks + warning messages + CC Doc. Implementation Status table flipped — hook row now ✅ Landed with the calibrated threshold. Success Criteria section updated to reflect live state.
+      - mempalace-wiki-mine.py (hook, ~/.claude/hooks/) — module-load guarded import (`except BaseException` catches argparse SystemExit + KnowledgeGraph SQLite errors), dup-check call between fingerprint-idempotency check and mine_wiki() at the calibrated 0.85 threshold. End-to-end verified.
+      - knowledgeforge-core-rk4 closed (P2 → CLOSED).
+  - version: 7.3.0
+    date: 2026-05-24
+    driver: knowledgeforge-core-8xq
+    note: |
+      Module 22 Phase 1 reconciliation with MemPalace adoption (post adversarial review).
+
+      Original v6.5.0 spec assumed direct ChromaDB integration; reality is that MemPalace
+      (already installed + connected as MCP, wraps ChromaDB internally) provides the vector
+      store. Strategist analysis selected a Phased A→D approach: Phase 1 = minimum-viable
+      MemPalace wrapping, Phase 2 = layered fusion + frontmatter filter when triggered.
+
+      Initial Builder draft included orchestrator-context retrieval via kf-route.py and
+      wing/room pre-filter scoping. Adversarial-critic review found 5 sev-2+ flaws:
+      (1) check-duplicate CLI subcommand doesn't exist; (2) wing derivation in
+      mempalace-wiki-mine.py collapses subdomains into repo-level wing; (3) M21/M23
+      cross-references contradicted Phase 1 scope; (4) "zero duplicates filed" criterion
+      structurally unachievable in PostToolUse; (5) wing inference + additionalContext
+      contract in kf-route.py was vague and didn't match actual hook output schema.
+
+      Scope reduced post-critic: Phase 1 is now JUST the dup-check gate (via direct Python
+      import from mempalace.mcp_server, bypassing both CLI and MCP runtime). Wing/room
+      scoping, score fusion, and orchestrator-context retrieval moved to Phase 2
+      (knowledgeforge-core-acu), with the wing-derivation defect listed as a Phase 2
+      prerequisite. M21 and M23 cross-references updated.
+    changes:
+      - Module 22 (7.3.0) — full rewrite + post-critic scope reduction. Phase 1 = dup-check only (wing-less, direct Python import). Phase 2 (Deferred) preserves the v6.5.0 design intent for fusion + frontmatter filter + wing scoping. Anti-patterns updated with explicit "CLI subcommand doesn't exist" and "wing-scoping check_duplicate is a no-op" rules. 4 Phase 2 Upgrade Triggers documented. Phase 2 prerequisites listed (including wing-derivation fix in mempalace-wiki-mine.py).
+      - Module 21 (7.0.6) — step_4b_embedding rewritten: embedding happens inside MemPalace's mine pipeline, not via direct ChromaDB. Metadata preservation acknowledged as Phase 2 readiness, not Phase 1 retrieval input. rebuild_trigger clarified — index maintained automatically by mempalace-wiki-mine PostToolUse hook.
+      - Module 23 (6.5.2) — Module 22 cross-reference updated: Phase 1 of M22 does not consume Module 23 vocabulary at retrieval time; write-time enforcement remains mandatory as a Phase 2 prerequisite.
+      - Module 00 (7.3.0) — Module Reference rows for Semantic Wiki Search (22) and Entity Relationship Analysis (25) qualified to Phase 1 reality; title and version bumped to track system version. Caught by second critic pass — dragnet for stale Phase-2-as-current cross-references.
+      - Module 25 (7.0.3) — Memory Retrieval Enhancement section qualified: entity-scoped metadata filter integration with M22 is Phase 2; Phase 1 silently drops the filter args. M24 integration unchanged.
+      - Module 21 (7.0.6) addendum — CC Doc Gate 4b rewritten: was "blocking embedding gate (pre-write)", now correctly "detect-and-warn dup-check (post-write PostToolUse)". Caught by second critic pass.
+      - "Module 22 (7.3.0) addendum — import safety qualifier added: `from mempalace.mcp_server import ...` instantiates `KnowledgeGraph()` at module-load time, so the import depends on palace initialization. Spec now mandates try/except around the import. Caught by second critic pass."
+      - Module 06 (7.3.0) — Quick Reference: FOUR locations updated for M22/M25 Phase 1 reality. Initial pass missed three (Module Reference Table M22 + M25 rows; Integration Graph M25 entry; Infrastructure Modules M25 row). Third critic pass caught these.
+      - Module 22 (7.3.0) addendum 2 — import guard upgraded from `except Exception` to `except BaseException`. argparse's `parse_known_args()` runs at mcp_server.py module-load and can raise `SystemExit` (which inherits from BaseException, not Exception). Caught by third critic pass.
+      - Module 23 (6.5.2) addendum + Module 24 (6.5.1) — reverse-direction references updated: M23 Integration Points → Module 24 subsection, M23 Related Modules bullet, and M24 entry-schema subsection all qualified cross-tier filtering as Phase 2 Deferred. Caught by fourth critic pass.
+      - Module 00 (7.3.0) addendum — orchestrator Phase-2 routing paragraph (the post-routing ERA pass) qualified: Tier 0 entity-scoped filter integration is Phase 2 Deferred; Tier 3 (M24) remains active. Caught by fourth critic pass self-dragnet.
+      - Module 22 (7.3.0) addendum 3 — Implementation Status section added making explicit that 8xq landed the SPEC, not the hook code. Phase 1 Success Criteria reframed as target state pending knowledgeforge-core-rk4 (hook implementation bead, P2, depends on 8xq). Caught by fifth critic pass — spec-to-implementation gap was a category prior passes missed by reviewing only spec artifacts.
+      - Module 22 (7.3.0) addendum 4 — pending-state qualifiers propagated to Integration Points and CC Doc sections; CC Doc insertion-point language reconciled (BETWEEN fingerprint check and mine_wiki, matching Implementation section); Phase 1 Success Criteria measurement expanded with three rows verifying insertion point, BaseException guard pattern, and bead-state. Caught by sixth critic pass — residual Implementation Status disclaimer scope.
+      - Phase 2 trigger bead filed as knowledgeforge-core-acu (P4, deferred-triggered).
+  - version: 7.2.1
+    date: 2026-05-11
+    backported_from: knowledgeforge-cp@5feae69
+    note: |
+      Editorial back-port from cp — F1–F7 from the kf-7.2.0 audit redo.
+      All seven findings were applied directly to compiled cp artifacts on 2026-05-11
+      and lived only in cp for ~8 days. This release lifts them into core/modules/
+      so future compiles don't revert them.
+    changes:
+      - Module 00 (7.2.1) — Module Reference table annotated for 03/04/05/07/16/19 with 7.2.0 additions (F2); Mode Selection Accuracy section adds note on weekly adversarial calibration cadence (F4); 7.1.0 downstream-only changelog stub added (F5); variant ID storage rule documented (F7); cross-ref to Module 19 re_routing_triggers added
+      - Module 04 (7.2.1) — 16_Operational_Bounds added to related list (F6); editorial backlink completion
+      - Module 06 (7.2.0) — Quick Reference brought from 6.6.1 to 7.2 baseline (F1): meta-principle/identity/title bumped, Mode Variants section added, KF-4 metric #10 row added, KF-8 Routing Decision Log subsection added, Handoff Contract Registry section added, Trigger Disambiguator section added, Module Reference table extended to 22/23/24/25, Quality Checklist updated, related list adds 25
+      - Module 19 (7.2.1) — re_routing_triggers enumeration added under routing_decision_log: 3 canonical triggers + 3 non-triggers + consumer/refinement-target cross-refs (F3); selected_variant field annotated with unqualified-storage + read-time-composition rule (F7)
+      - No orchestrator behavior change. schema_version remains 1.0.
+  - version: 7.2.0
+    date: 2026-05-10
+    cascade_reference: |
+      Stage 2 cascade — tool-calling architecture audit, Track C (KF 7.2.0).
+      ERA → Strategist → Builder → Critic chain in
+      docs/planning/Typed_Mode_Calling/chain-log-{01..04}-tool-calling.md.
+      Source article: "The Roadmap to Mastering Tool Calling in AI Agents"
+      (7-step practitioner guide), mapped to KF modes-as-tools and
+      orchestrator-as-model. Defensibility audit driver.
+    changes:
+      - Module 04 (7.2.0) — added Handoff_Contract entity with required fields (source_mode, source_variant, target_mode, target_variant, payload_schema, fallback_path, validation_checks), added trigger_disambiguator entity with predicate enum (output_type_difference, domain_specificity, chain_context, user_disambiguation), validation_checks[].assertion canonical-form rule (P2-Δ1), Usage Notes table updated, KF 7.2 field summary table added (resolves ERA F1, F2, F5, F6)
+      - Module 05 (7.2.0) — Expert variants[] formalized (regular, infrastructure, ml_infrastructure, era); decision_type_exercised output field annotated with enum constraint and orchestrator gate consumption note (resolves F1, F3)
+      - Module 07 (7.2.0) — Critic variants[] formalized (regular, linter, audit, adversarial); adversarial variant declares chain_context activation_predicate (resolves F1)
+      - Module 16 (7.2.0) — metric #10 mode_selection_accuracy added; deterministic primary measurement (re-routing rate from Module 19 routing_decision_log); weekly adversarial sampling for calibration; variant-aware thresholds (90% overall, 95% per-variant); 5 new Corrective Action Summary rows (resolves F1, F4)
+      - Module 19 (7.2.0) — routing_decision_log schema v1.0 added (audit trail, separate from routing_index state); tier_2_metric_aggregates schema for weekly persistence beyond rolling window (resolves F4)
+      - Module 03 (7.2.0) — Handoff Contract Registry — 8 active mode-to-mode handoffs registered with payload_schema, fallback_path, deterministic validation_checks using canonical assertion forms (resolves F2)
+      - Module 00 (7.2.0) — Static Zone — write routing_decision_log entry on every mode activation; Mode Selection Accuracy Awareness — evaluate metric #10 thresholds at chain completion (impl commits for U5 + U6)
+  - version: 7.1.0
+    date: 2026-04-23
+    changes:
+      - User education layer — 00_User_Quickstart.md, Loop Detection (Module 01), kf-fit-check skill
+      - Module 01 version aligned to system (was 6.6.3, now 7.1.0)
+      - Compiler fix: titled CC Skill sections now handled by prefix-aware stop condition
+      - Disambiguation loop hint pattern filed to wiki/orchestration/
+  - version: 7.0.2
+    date: 2026-04-23
+    changes:
+      - Intermediate during user education layer work (superseded by 7.1.0 same day)
+  - version: 7.0.1
+    date: 2026-04-16
+    changes:
+      - Module 25 (ERA) now compiles to CC — added CC Doc section, CC platform binding entry, M25 in kf_module_index.txt
+      - Module 25 version bumped to 6.6.0
+  - version: 7.0.0
+    date: 2026-04-14
+    changes:
+      - Phase 1 complete — UserPromptSubmit hook with Gemini Flash Lite
+      - Phase 2 complete — skill files, cross-cutting docs, slash commands in knowledgeforge-cc
+      - Phase 3 complete — Stop gate, PreCompact/PostCompact, PostToolUse, SessionStart hooks
+      - Phase 4 complete — 15 module spec updates (items 1-13 from research + ENH-006/007)
+      - Phase 5 complete — 5 model profiles (Sonnet, Opus, GPT-5, OLMo, Gemini Flash Lite)
+      - Phase 6 complete — compiler MVP; CC and CP variants now compiled from core
+  - version: 7.0.0-alpha
+    date: 2026-04-14
+    changes:
+      - Established knowledgeforge-core as single source of truth
+      - Copied all 26 canonical modules from knowledgeforge-cp
+      - Organized plan documents from architecture sessions
+      - Created CLAUDE.md with Calibrator configuration
+      - Initial directory structure established
+  - version: 6.6.1
+    date: 2026-04-13
+    changes:
+      - KF 6.x final state — CP as source of truth
+      - 25 modules (00–24) plus ERA (25)
+      - Architecture sessions produced 9 integration plans
