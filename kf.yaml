@@ -1,5 +1,5 @@
 name: KnowledgeForge
-version: 7.40.0
+version: 7.40.1
 description: >
   Multi-platform, multi-model reasoning framework.
   Single source of truth for all KF variants.
@@ -40,6 +40,12 @@ modules:
   range: "00–31"
 
 changelog:
+  - version: 7.40.1
+    date: 2026-12-14
+    driver: cp-audit-gaps
+    note: |
+      M06 7.5.0: Quick Reference body refreshed to the current framework (all Critic and Expert
+      variants, modules 26 to 31, 15-contract registry, grader and role-budget metrics).
   - version: 7.40.0
     date: 2026-12-14
     driver: cp-audit-gaps

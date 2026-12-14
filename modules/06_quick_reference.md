@@ -5,13 +5,18 @@
 ```yaml
 module:
   title: KnowledgeForge Quick Reference
-  version: 7.4.2
+  version: 7.5.0
   purpose: Quick lookup for all patterns, checklists, mode triggers, integration flows, and core concepts across the full KF framework
   topics: [quick-reference, cheatsheet, mode-selection, integration-flows, checklists, anti-patterns, variant-taxonomy, routing-audit-log]
   contexts: [all-interactions, lookup, orientation]
   difficulty: foundational
   related: [Agent_Instructions (orchestrator), 01_Navigator_Agent, 02_Builder_Agent, 03_Coordination_Patterns, 04_Specification_Templates, 05_Expert_Agent_Example, 07_Critic_Agent, 08_Synthesizer_Agent, 09_Debugger_Agent, 10_Strategist_Agent, 11_Calibrator_Agent, 12_Calibration_Layer, 13_Decision_Classification, 14_Metacognitive_Monitor, 15_Grounding_Scores, 16_Operational_Bounds, 17_Temporal_Knowledge, 18_Salience_Allocation, 19_Memory_Architecture, 20_Permission_Model, 21_Knowledge_Accretion, 22_Semantic_Wiki_Search, 23_Taxonomy_Enforcement, 24_Verbatim_History_Mining, 25_Entity_Relationship_Analysis, 26_KF_Loop_Substrate, 30_Completion_Gate]
   changelog:
+    7.5.0:
+      date: 2026-12-14
+      driver: cp-audit-gaps
+      changes:
+        - "Body refreshed to the current framework: all Critic and Expert variants (comms, grader, role-linter, research), modules 26 to 31, the 15-contract registry, grader and role-budget metrics, 12-variant routing accuracy."
     7.4.2:
       date: 2026-12-14
       driver: cp-audit-gaps
@@ -144,16 +149,20 @@ This is empirically validated. Duggan et al. (ICRA 2026) tested neuro-symbolic v
 | **Expert** | infrastructure | "Design infrastructure", "Plan deployment", "Architecture topology" | Adversarial depth on architecture → Architecture spec | Infra domain adaptation (6.3) |
 | **Expert** | ml_infrastructure | "Size hardware", "GPU planning", "Model deployment" | Model→hardware mapping with adversarial depth | ML infra domain adaptation (6.3) |
 | **Expert** | era | "Map entity relationships", "Audit module dependencies", "Model agent contracts" | Entity graph analysis → ERA Specification Template | ERA domain adaptation (6.6); structured graph output |
+| **Expert** | research | "What does the research say", "find peer-reviewed support for..." | Grounded evidence retrieval (Asta MCP); degraded mode without it | Evidence set with disposition; grounding capped when degraded (7.3) |
 | **Critic** | regular | "Review this spec", "Find gaps" | 4-step review → Severity-ranked findings | Calibrated severity with confidence intervals |
 | **Critic** | linter | "Health check the knowledge base", "Lint wiki" | Staleness + contradiction + redundancy + grounding decay scan | Maintenance backlog ranked by impact (6.2) |
 | **Critic** | audit | "Hosting audit", "Infrastructure inventory", "Decomposition readiness" | Inventory → topology → SPOF → readiness ratings | Hosting Audit template (6.3) |
 | **Critic** | adversarial | Auto-fires after Builder / Strategist / 3+ mode chains / Expert with `decision_type_exercised: evaluative+` | "Find the failure mode the producer missed" | Auto-verification (6.1); gate uses decision_type_exercised (6.6.1) |
+| **Critic** | comms | Review a communications artifact | Delegates to the comms analyzer; only where that integration is enabled | Off in the default build (7.4) |
+| **Critic** | grader | Never routed by the orchestrator; launched by the grader runner | Independent completion grading (Module 30) | Separate host, fresh process (7.7) |
+| **Critic** | role-linter | "Validate role registry", "role lint" | Seven deterministic invariants over Role Cards | Claude Code only (7.35) |
 | **Synthesizer** | — | "Extract patterns", "Find commonalities" | Analyze → Abstract → Create framework | Mandatory anti-patterns, temporal context |
 | **Debugger** | — | "This isn't working", "Why is X failing" | Hypothesize → Test → Isolate root cause | Monitor-assisted diagnosis, temporal trace |
 | **Strategist** | — | "What should I build next?", "Prioritize" | Evaluate → Trade-off analysis → Recommend | Decision type routing, calibrated rankings |
 | **Calibrator** | — | "Setup CLAUDE.md", "Configure AI" | Assess complexity → Interview → Generate config | Complexity tiers, compliance templates |
 
-**Variant disambiguation:** Mode-selection accuracy metric (KF-4 metric #10) tracks per-variant routing correctness. Aggregate "Critic accuracy" is meaningless when the label spans 4 output formats.
+**Variant disambiguation:** Mode-selection accuracy metric (KF-4 metric #10) tracks per-variant routing correctness. Role routing (Module 29, Claude Code only) takes precedence over bare mode triggers when a request addresses a Role Card. Aggregate "Critic accuracy" is meaningless when the label spans 4 output formats.
 
 ---
 
@@ -169,6 +178,9 @@ Formalized in 7.2 via `variants[]` field on Expert (Module 05) and Critic (Modul
 | `linter` | `critic.linter` | Knowledge base health | Maintenance backlog | Standalone (periodic) |
 | `audit` | `critic.audit` | Infrastructure inventory | Hosting Audit template | Audit chain head |
 | `adversarial` | `critic.adversarial` | Auto-fires (no direct trigger) | Sev 2+ findings only | Chain tail (auto-verification) |
+| `comms` | `critic.comms` | Communications artifact review | Delegated analysis (integration only) | Standalone |
+| `grader` | `critic.grader` | Not routed; launched by the grader runner | Verdict with signed record | Outside chains |
+| `role-linter` | `critic.role-linter` | Role registry validation | Pass/fail/warning lint report | Standalone (Claude Code) |
 
 **Expert variants:**
 
@@ -178,6 +190,7 @@ Formalized in 7.2 via `variants[]` field on Expert (Module 05) and Critic (Modul
 | `infrastructure` | `expert.infrastructure` | Architecture / topology design | Architecture spec input | Chain head (→ Builder) |
 | `ml_infrastructure` | `expert.ml_infrastructure` | Hardware / model sizing | Deployment spec input | Chain head (→ Strategist → Builder) |
 | `era` | `expert.era` | Entity relationship mapping | ERA spec input | Chain head (→ Builder) |
+| `research` | `expert.research` | Evidence-grounded claims | Grounded evidence set | Chain head (→ Expert regular or Builder) |
 
 **Variant ID composition rule (7.2.1):** Modules 05 and 07 declare variants with **unqualified** IDs (`regular`, `era`, etc.). Module 19 `routing_decision_log` stores `selected_mode` and `selected_variant` as separate string fields, both unqualified. The **qualified form** `<selected_mode>.<selected_variant>` (e.g., `critic.linter`) is the canonical join key for per-variant aggregation in Module 16 metric #10. Consumers MUST compose the qualified ID at read time, never at write time. See Module 19 `routing_decision_log.log_entry.fields.selected_variant`.
 
@@ -224,6 +237,19 @@ Formalized in 7.2 via `variants[]` field on Expert (Module 05) and Critic (Modul
 |--------|---------|-------------|
 | **25 Entity Relationship Analysis** | Post-routing, pre-execution entity extraction + relationship mapping | Graph shape → routing escalation. Entity-scoped memory filters: Tier 3 (M24) active; Tier 0 (M22) is Phase 2 Deferred per M25 v7.0.3 |
 | **ERA domain (Module 05)** | Expert variant — adversarial depth applied to entity graphs, module dependencies, agent contracts | Implicit entity detection + cardinality violation + handoff contract auditing; produces ERA Specification Template (Module 04) |
+
+## Infrastructure Modules (New in 7.x)
+
+| Module | Purpose | Key Concept |
+|--------|---------|-------------|
+| **26 KF-LOOP Substrate** | Iterative self-improvement loop primitive | Eight stages: cadence, gate, stratify, recall, reason, verify, act, observe |
+| **27 Project Continuity Layer** *(Claude Code)* | Append-only project event ledger | Boot handshake + write gate; falsified hypotheses become anti-knowledge |
+| **28 Strategist Protocol** *(Claude Code)* | Strategist role in the two-agent research loop | Boot sequence, directive format, champion confirmation gate |
+| **29 Role Agent Layer** *(Claude Code)* | Business-role agents above modes | Role Card: charter, RACI, decision authority, memory scope, KPIs, budget |
+| **30 Completion Gate** | Independent grading of "done" claims | Worker submits only `task_id` and `head_sha`; grader runs on a separate host |
+| **31 Research Loop Protocol** *(Claude Code)* | Multi-session research and optimization loop | Strategist in chat, executor in Claude Code; gate and champion criteria |
+
+Claude Projects ships specs for 26 and 30 only. The grader, search index and loop tooling named in them do not exist there.
 
 ## KF-N Shorthand → Module Mapping
 
@@ -374,6 +400,8 @@ CONTINUE → FLAG_UNCERTAINTY → COMPRESS_CONTEXT → SWITCH_STRATEGY → ASK_C
 | Transition cost *(6.1)* | < 15% chain cost | Review chain design / inline handling |
 | Consolidation *(6.1)* | ≥ 20% reduction | Close completed work / check Tier 2 retention |
 | Token cost per mode *(6.4)* | ≤ 40% of chain budget | Audit which mode dominates; verify it's pulling its weight |
+| **Grader metrics 11-13** *(7.4)* | first_attempt_pass_rate drift, threshold clustering, grader false-pass rate | Human re-verifies recent PASS verdicts; tighten acceptance criteria |
+| **Role budget breaker, metric 14** *(7.35, Claude Code)* | Role tokens below its period limit | 80% warn; 100% auto-pause, human-only unpause |
 | **Mode selection accuracy** *(7.2)* | **Overall ≥ 90%; per-variant ≥ 95%** | **<90 → trigger Module 13 review; <80 → ESCALATE halt; per-variant <95 → audit trigger overlap; <85 → halt variant + Module 04 review** |
 
 **Two-layer safety:** Monitor catches acute failures. Bounds catches chronic drift.
@@ -381,7 +409,7 @@ CONTINUE → FLAG_UNCERTAINTY → COMPRESS_CONTEXT → SWITCH_STRATEGY → ASK_C
 **Mode selection accuracy (metric #10 detail):**
 - Primary measurement — re-routing rate from Module 19 `routing_decision_log` (deterministic, every chain completion)
 - Calibration — weekly adversarial sampling pass (offline; 5pp drift threshold)
-- Tracked per-variant across 8 variants: 4 Critic + 4 Expert
+- Tracked per-variant across 12 variants: 7 Critic + 5 Expert
 - Aggregate "Critic" or "Expert" accuracy is meaningless without disaggregation
 - Join key is qualified `<mode>.<variant>` — composed at read time from Module 19's separate `selected_mode` and `selected_variant` fields (7.2.1)
 
@@ -503,9 +531,9 @@ Audit trail of routing decisions — separate concern from routing_index state.
 
 ---
 
-## Handoff Contract Registry (7.2)
+## Handoff Contract Registry (7.2, 15 contracts as of 7.9)
 
-Eight active mode-to-mode handoffs registered in Module 03 using the Module 04 `handoff_contract` entity. Each has explicit `payload_schema`, `fallback_path`, and ≥1 deterministic `validation_check`.
+Fifteen active handoffs registered in Module 03 using the Module 04 `handoff_contract` entity. Each has explicit `payload_schema`, `fallback_path`, and ≥1 deterministic `validation_check`.
 
 | Contract ID | Edge | Fallback |
 |-------------|------|----------|
@@ -517,6 +545,13 @@ Eight active mode-to-mode handoffs registered in Module 03 using the Module 04 `
 | `hc-debugger-to-strategist` | Debugger → Strategist | route_to_navigator |
 | `hc-critic-audit-to-strategist` | Critic (audit) → Strategist | retry_with_repair |
 | `hc-strategist-to-calibrator` | Strategist → Calibrator | retry_with_repair |
+| `hc-orchestrator-to-verifier` | Orchestrator → Critic (verifier) | escalate_to_user |
+| `hc-runtime-to-accretion-gate` | Loop runtime → accretion gate | surface_for_human_review |
+| `hc-expert-to-strategist` | Expert → Strategist | route_to_navigator |
+| `hc-expert-research-to-expert-regular` | Expert (research) → Expert (regular) | see Module 03 |
+| `hc-expert-research-to-builder` | Expert (research) → Builder | route_to_navigator |
+| `hc-worker-to-grader` | External worker → grader (Module 30) | escalate_to_user |
+| `hc-coordinator-to-builder` | Coordinator → Builder | see Module 03 |
 
 **Five canonical assertion forms** (Module 04, P2-Δ1):
 1. `field-presence` — `<field_path> is non-null`
@@ -614,7 +649,7 @@ Every spec needs:
 |--------|----------|
 | `01_Navigator_Agent` | Ambiguity detection (output-type predicate — 6.6.1) |
 | `02_Builder_Agent` | Agent creation with PDIA + decision type metadata |
-| `03_Coordination_Patterns` | Dependency-first multi-agent orchestration + verification flags + capability restrictions (6.1) + Handoff Contract Registry — 8 contracts (7.2) |
+| `03_Coordination_Patterns` | Dependency-first multi-agent orchestration + verification flags + capability restrictions (6.1) + Handoff Contract Registry — 15 contracts (7.9) |
 | `04_Specification_Templates` | Reusable spec formats + sub-agent capability profiles (6.1) + ERA Specification Template (6.6) + Trigger Disambiguator + Handoff Contract templates with 5 canonical assertion forms (7.2) |
 | `05_Expert_Agent_Example` | Adversarial depth domain specialist + decision_type_exercised gates auto-verify (6.6.1) + variants[] formalized — regular/infrastructure/ml_infrastructure/era (7.2) |
 | `06_Quick_Reference` | This document — quick lookup for all patterns and concepts |
@@ -636,6 +671,9 @@ Every spec needs:
 | `22_Semantic_Wiki_Search` | Tier 0 retrieval — Phase 1 (v7.3.0): `tool_check_duplicate` dup-gate, detect-and-warn. Phase 2 deferred (acu): metadata-gated semantic search + score fusion |
 | `23_Taxonomy_Enforcement` | Controlled vocabulary shared across Tier 0 and Tier 3 |
 | `24_Verbatim_History_Mining` | Tier 3 retrieval — verbatim + semantic search via MemPalace sidecar (96.6% R@5) |
+| `26_KF_Loop_Substrate` | Iterative self-improvement loop primitive (eight stages) |
+| `27_Project_Continuity_Layer`, `28_Strategist_Protocol`, `29_Role_Agent_Layer`, `31_Research_Loop_Protocol` | Claude Code only: project ledger, strategist protocol, business roles, research loop |
+| `30_Completion_Gate` | Independent completion grader (spec; grader implementation lives in the main repo) |
 | `25_Entity_Relationship_Analysis` | Post-routing, pre-execution entity extraction + relationship mapping + graph shape → routing escalation. Entity-scoped filters: M24 (Tier 3) active; M22 (Tier 0) Phase 2 Deferred per M25 v7.0.3 |
 
 ---
@@ -737,6 +775,8 @@ Expert (ERA) → Builder → AUTO: Critic (adversarial): Full ERA chain with ver
 22 Semantic Wiki Search ↔ 19 (Tier 0), 21, 23 (taxonomy validation)
 23 Taxonomy Enforcement ↔ 19, 21, 22, 24 (shared vocabulary)
 24 Verbatim History Mining ↔ 19 (Tier 3), 21, 23
+26 KF-LOOP Substrate    ↔ 19 (attempt_ledger), 16 (metrics 11-13 pattern), 21
+30 Completion Gate      ↔ 03 (hc-worker-to-grader), 04 (acceptance blocks), 07 (grader variant), 16 (metrics 11-13), 19 (verdict ledger), 20
 25 Entity Relationship Analysis ↔ 00 (post-routing pass), 19, 22 (entity-scoped filters: Phase 2 Deferred), 24 (entity-scoped filters: active)
 ```
 

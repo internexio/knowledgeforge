@@ -18,7 +18,7 @@ but shape how every mode reasons, remembers, and bounds itself (M12–M31).
 | M03 | [Coordination Patterns](../modules/03_coordination_patterns.md) | 7.9.0 | Multi-agent workflow design, Handoff Contract Registry (14 contracts, incl. hc-worker-to-grader), dual fingerprinting |
 | M04 | [Specification Templates](../modules/04_specification_templates.md) | 7.6.0 | Reusable spec formats, trigger disambiguators, upstream_invalidation field, kf-acceptance AC block |
 | M05 | [Expert Agent](../modules/05_expert_agent.md) | 7.4.0 | Deep analysis with adversarial depth (5 variants: regular / infra / ml-infra / era / research) |
-| M06 | [Quick Reference](../modules/06_quick_reference.md) | 7.4.2 | Routing table, signal guide, mode variants taxonomy, integration flows |
+| M06 | [Quick Reference](../modules/06_quick_reference.md) | 7.5.0 | Routing table, signal guide, mode variants taxonomy, integration flows |
 | M07 | [Critic Agent](../modules/07_critic_agent.md) | 7.9.0 | Review, validation, audit (4 variants: regular / linter / audit / adversarial); comms variant via COS MCP; grader variant (M30) |
 | M08 | [Synthesizer Agent](../modules/08_synthesizer_agent.md) | 6.8.0 | Pattern extraction, abstraction, anti-patterns; comms-domain emit |
 | M09 | [Debugger Agent](../modules/09_debugger_agent.md) | 7.0.2 | Hypothesis-driven root-cause diagnosis; requires >0.8 confidence before declaring root cause |
